@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { configApi, apiUrl } from '../services/api';
+import { getServerTimeOffset } from '../services/api';
+import { useSiteConfig } from '../hooks/useSiteConfig';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface FlashSaleCountdownProps {
@@ -8,56 +9,23 @@ interface FlashSaleCountdownProps {
 
 export const FlashSaleCountdown: React.FC<FlashSaleCountdownProps> = ({ onExpireChange }) => {
   const { t } = useLanguage();
+  const { siteConfig } = useSiteConfig();
   const [timeLeft, setTimeLeft] = useState<{ hours: number; minutes: number; seconds: number } | null>(null);
-  const [flashSaleTargetDate, setFlashSaleTargetDate] = useState<string | null>(null);
   const [isExpired, setIsExpired] = useState(false);
   const serverOffsetRef = useRef<number>(0);
+  const flashSaleTargetDate = siteConfig?.flashSaleTargetDate || null;
 
-  // Sync server time offset for clock accuracy
+  // Reuse shared server time offset hydrated by /api/bootstrap (zero extra HTTP call)
   useEffect(() => {
-    fetch(apiUrl('/api/time'))
-      .then(res => res.json())
-      .then(data => {
-        if (data && typeof data.serverTime === 'number') {
-          serverOffsetRef.current = data.serverTime - Date.now();
-        }
+    let active = true;
+    getServerTimeOffset()
+      .then((offset) => {
+        if (active) serverOffsetRef.current = offset;
       })
       .catch(() => {});
-  }, []);
-
-  // Fetch admin-set flash sale target date from site config API
-  useEffect(() => {
-    let isMounted = true;
-    configApi.getConfig()
-      .then(config => {
-        if (isMounted) {
-          if (config?.flashSaleTargetDate) {
-            setFlashSaleTargetDate(config.flashSaleTargetDate);
-          } else {
-            setFlashSaleTargetDate(null);
-          }
-        }
-      })
-      .catch(() => {});
-
-    return () => { isMounted = false; };
-  }, []);
-
-  // Listen to realtime config updates dispatched by admin
-  useEffect(() => {
-    const handleConfigUpdated = (e: any) => {
-      const detail = e.detail;
-      if (detail) {
-        if (detail.flashSaleTargetDate) {
-          setFlashSaleTargetDate(detail.flashSaleTargetDate);
-        } else if (detail.flashSaleTargetDate === null || detail.flashSaleTargetDate === '') {
-          setFlashSaleTargetDate(null);
-        }
-      }
+    return () => {
+      active = false;
     };
-
-    window.addEventListener('configUpdated', handleConfigUpdated);
-    return () => window.removeEventListener('configUpdated', handleConfigUpdated);
   }, []);
 
   // Countdown timer relying on server time

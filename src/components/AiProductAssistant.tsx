@@ -309,7 +309,7 @@ export const AiProductAssistant: React.FC<AiProductAssistantProps> = ({ product 
       if (isBangla) {
         return `হ্যাঁ, এটি ১০০% অরিজিনাল ও অথেনটিক পণ্য। এর সাথে পাচ্ছেন ১২ মাসের অফিসিয়াল ম্যানুফ্যাকচারার ওয়ারেন্টি এবং ৭ দিনের রিটার্ন গ্যারান্টি।`;
       }
-      return `Yes, this product is 100% genuine and verified from ${p.brand || 'Digital Shop Official'}. It includes 12 months official warranty and 7 days easy replacement.`;
+      return `Yes, this product is 100% genuine and verified from ${p.brand || 'Zentro Official'}. It includes 12 months official warranty and 7 days easy replacement.`;
     }
 
     // Return policy
@@ -349,8 +349,8 @@ export const AiProductAssistant: React.FC<AiProductAssistantProps> = ({ product 
 
     // Greetings
     if (query.includes('hi') || query.includes('hello') || query.includes('হাই') || query.includes('হ্যালো') || query.includes('salam') || query.includes('সালাম')) {
-      if (isBangla) return `হ্যালো! আসসালামু আলাইকুম। আমি Digital Shop AI শপিং অ্যাসিস্ট্যান্ট। ${p.name} সম্পর্কে দাম, ডেলিভারি, ওয়ারেন্টি বা অর্ডার সংক্রান্ত যেকোনো তথ্য জানতে পারেন।`;
-      return `Hello! I am your Digital Shop AI Shopping Specialist for "${p.name}". How can I assist you today?`;
+      if (isBangla) return `হ্যালো! আসসালামু আলাইকুম। আমি Zentro AI শপিং অ্যাসিস্ট্যান্ট। ${p.name} সম্পর্কে দাম, ডেলিভারি, ওয়ারেন্টি বা অর্ডার সংক্রান্ত যেকোনো তথ্য জানতে পারেন।`;
+      return `Hello! I am your Zentro AI Shopping Specialist for "${p.name}". How can I assist you today?`;
     }
 
     // Default
@@ -421,7 +421,7 @@ export const AiProductAssistant: React.FC<AiProductAssistantProps> = ({ product 
       if (isBangla) {
         return `হ্যাঁ, ${p.name} শতভাগ জেনুইন ও অথেনটিক পণ্য। এর সাথে ১২ মাসের অফিসিয়াল ওয়ারেন্টি এবং ৭ দিনের সহজ রিটার্ন গ্যারান্টি থাকছে।`;
       }
-      return `Yes, "${p.name}" is 100% genuine from ${p.brand || 'Digital Shop Official'} with 12 months warranty and 7-day easy replacement.`;
+      return `Yes, "${p.name}" is 100% genuine from ${p.brand || 'Zentro Official'} with 12 months warranty and 7-day easy replacement.`;
     }
 
     if (query.includes('return') || query.includes('ফেরত') || query.includes('refund') || query.includes('রিটার্ন')) {

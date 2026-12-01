@@ -14,6 +14,56 @@ export function apiUrl(path: string): string {
   return API_BASE_URL ? `${API_BASE_URL}${cleanPath}` : cleanPath;
 }
 
+export async function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+  timeoutMs = 10000
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Shared storefront server time offset (populated from /api/bootstrap or /api/time)
+let serverTimeOffsetMs: number | null = null;
+let inFlightTimePromise: Promise<number> | null = null;
+
+export function setServerTimeFromEpoch(serverEpochMs?: number) {
+  if (typeof serverEpochMs === 'number' && Number.isFinite(serverEpochMs)) {
+    serverTimeOffsetMs = serverEpochMs - Date.now();
+  }
+}
+
+export async function getServerTimeOffset(): Promise<number> {
+  if (serverTimeOffsetMs !== null) return serverTimeOffsetMs;
+  if (inFlightBootstrapPromise) {
+    await inFlightBootstrapPromise.catch(() => null);
+    if (serverTimeOffsetMs !== null) return serverTimeOffsetMs;
+  }
+  if (inFlightTimePromise) return inFlightTimePromise;
+  inFlightTimePromise = (async () => {
+    try {
+      const res = await fetchWithTimeout(apiUrl('/api/time'), {}, 5000);
+      if (res.ok) {
+        const data = await safeParseJson(res, 'Time API');
+        if (typeof data?.serverTime === 'number') {
+          serverTimeOffsetMs = data.serverTime - Date.now();
+          return serverTimeOffsetMs;
+        }
+      }
+    } catch {}
+    finally {
+      inFlightTimePromise = null;
+    }
+    return serverTimeOffsetMs ?? 0;
+  })();
+  return inFlightTimePromise;
+}
+
 /**
  * Authoritative response parser for server API endpoints.
  */
@@ -512,6 +562,9 @@ export const adminApi = {
   deleteAdBoard: async (id: string) => adBoardApi.deleteAdBoard(id)
 };
 
+let shopsMemoryCache: { data: any[]; timestamp: number } | null = null;
+let inFlightShopsPromise: Promise<any[]> | null = null;
+
 export const shopApi = {
   getShop: async (shopId: string) => {
     try {
@@ -521,21 +574,33 @@ export const shopApi = {
       return null;
     }
   },
-  getAllShops: async () => {
-    try {
-      const res = await fetch(apiUrl('/api/shops'), {
-        credentials: 'include',
-        headers: authHeaders()
-      });
-      if (!res.ok) return [];
-      const parsed = await safeParseJson(res, 'Shops API');
-      return Array.isArray(parsed?.data) ? parsed.data : [];
-    } catch {
-      return [];
+  getAllShops: async (force = false) => {
+    if (!force && shopsMemoryCache && Date.now() - shopsMemoryCache.timestamp < 45000) {
+      return shopsMemoryCache.data;
     }
+    if (!force && inFlightShopsPromise) return inFlightShopsPromise;
+    inFlightShopsPromise = (async () => {
+      try {
+        const res = await fetchWithTimeout(apiUrl('/api/shops'), {
+          credentials: 'include',
+          headers: authHeaders()
+        }, 8000);
+        if (!res.ok) return shopsMemoryCache?.data || [];
+        const parsed = await safeParseJson(res, 'Shops API');
+        const list = Array.isArray(parsed?.data) ? parsed.data : [];
+        shopsMemoryCache = { data: list, timestamp: Date.now() };
+        return list;
+      } catch {
+        return shopsMemoryCache?.data || [];
+      } finally {
+        inFlightShopsPromise = null;
+      }
+    })();
+    return inFlightShopsPromise;
   },
   submitShopApplication: async (shopData: any) => {
-    const res = await fetch(apiUrl('/api/shops'), {
+    shopsMemoryCache = null;
+    const res = await fetchWithTimeout(apiUrl('/api/shops'), {
       method: 'POST',
       credentials: 'include',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -551,8 +616,9 @@ export const shopApi = {
     return parsed.data;
   },
   updateShopDetails: async (shopData: any) => {
+    shopsMemoryCache = null;
     const id = shopData.id || `shop_${Date.now()}`;
-    const res = await fetch(apiUrl(`/api/shops/${encodeURIComponent(id)}`), {
+    const res = await fetchWithTimeout(apiUrl(`/api/shops/${encodeURIComponent(id)}`), {
       method: 'PUT',
       credentials: 'include',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -566,7 +632,8 @@ export const shopApi = {
     status: 'active' | 'suspended' | 'rejected',
     isVerified?: boolean
   ) => {
-    const res = await fetch(apiUrl(`/api/shops/${encodeURIComponent(shopId)}`), {
+    shopsMemoryCache = null;
+    const res = await fetchWithTimeout(apiUrl(`/api/shops/${encodeURIComponent(shopId)}`), {
       method: 'PUT',
       credentials: 'include',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -580,35 +647,63 @@ export const shopApi = {
   }
 };
 
+const reviewsMemoryCache = new Map<string, { data: any[]; timestamp: number }>();
+const inFlightReviews = new Map<string, Promise<any[]>>();
+
 export const reviewApi = {
-  getReviews: async (): Promise<any[]> => {
-    try {
-      const res = await fetch(apiUrl('/api/reviews'), {
-        credentials: 'include',
-        headers: authHeaders()
-      });
-      if (!res.ok) return [];
-      const parsed = await safeParseJson(res, 'Reviews API');
-      return Array.isArray(parsed?.data) ? parsed.data : [];
-    } catch {
-      return [];
-    }
+  getReviews: async (force = false): Promise<any[]> => {
+    const key = '__all__';
+    const hit = reviewsMemoryCache.get(key);
+    if (!force && hit && Date.now() - hit.timestamp < 30000) return hit.data;
+    if (!force && inFlightReviews.has(key)) return inFlightReviews.get(key)!;
+    const p = (async () => {
+      try {
+        const res = await fetchWithTimeout(apiUrl('/api/reviews'), {
+          credentials: 'include',
+          headers: authHeaders()
+        }, 8000);
+        if (!res.ok) return hit?.data || [];
+        const parsed = await safeParseJson(res, 'Reviews API');
+        const list = Array.isArray(parsed?.data) ? parsed.data : [];
+        reviewsMemoryCache.set(key, { data: list, timestamp: Date.now() });
+        return list;
+      } catch {
+        return hit?.data || [];
+      } finally {
+        inFlightReviews.delete(key);
+      }
+    })();
+    inFlightReviews.set(key, p);
+    return p;
   },
   getReviewsByProductId: async (productId: string): Promise<any[]> => {
-    try {
-      const res = await fetch(apiUrl(`/api/reviews?productId=${encodeURIComponent(productId)}`), {
-        credentials: 'include',
-        headers: authHeaders()
-      });
-      if (!res.ok) return [];
-      const parsed = await safeParseJson(res, 'Product Reviews API');
-      return Array.isArray(parsed?.data) ? parsed.data : [];
-    } catch {
-      return [];
-    }
+    const key = `p:${productId}`;
+    const hit = reviewsMemoryCache.get(key);
+    if (hit && Date.now() - hit.timestamp < 30000) return hit.data;
+    if (inFlightReviews.has(key)) return inFlightReviews.get(key)!;
+    const p = (async () => {
+      try {
+        const res = await fetchWithTimeout(apiUrl(`/api/reviews?productId=${encodeURIComponent(productId)}`), {
+          credentials: 'include',
+          headers: authHeaders()
+        }, 8000);
+        if (!res.ok) return hit?.data || [];
+        const parsed = await safeParseJson(res, 'Product Reviews API');
+        const list = Array.isArray(parsed?.data) ? parsed.data : [];
+        reviewsMemoryCache.set(key, { data: list, timestamp: Date.now() });
+        return list;
+      } catch {
+        return hit?.data || [];
+      } finally {
+        inFlightReviews.delete(key);
+      }
+    })();
+    inFlightReviews.set(key, p);
+    return p;
   },
   createReview: async (data: any) => {
-    const res = await fetch(apiUrl('/api/reviews'), {
+    reviewsMemoryCache.clear();
+    const res = await fetchWithTimeout(apiUrl('/api/reviews'), {
       method: 'POST',
       credentials: 'include',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -619,7 +714,8 @@ export const reviewApi = {
     return parsed.data;
   },
   updateReview: async (id: string, data: any) => {
-    const res = await fetch(apiUrl(`/api/reviews/${encodeURIComponent(id)}`), {
+    reviewsMemoryCache.clear();
+    const res = await fetchWithTimeout(apiUrl(`/api/reviews/${encodeURIComponent(id)}`), {
       method: 'PUT',
       credentials: 'include',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -630,7 +726,8 @@ export const reviewApi = {
     return parsed.data;
   },
   deleteReview: async (id: string) => {
-    const res = await fetch(apiUrl(`/api/reviews/${encodeURIComponent(id)}`), {
+    reviewsMemoryCache.clear();
+    const res = await fetchWithTimeout(apiUrl(`/api/reviews/${encodeURIComponent(id)}`), {
       method: 'DELETE',
       credentials: 'include',
       headers: authHeaders()
@@ -640,23 +737,39 @@ export const reviewApi = {
   }
 };
 
+const questionsMemoryCache = new Map<string, { data: any[]; timestamp: number }>();
+const inFlightQuestions = new Map<string, Promise<any[]>>();
+
 export const questionApi = {
   getQuestions: async (productId?: string): Promise<any[]> => {
-    try {
-      const qs = productId ? `?productId=${encodeURIComponent(productId)}` : '';
-      const res = await fetch(apiUrl(`/api/questions${qs}`), {
-        credentials: 'include',
-        headers: authHeaders()
-      });
-      if (!res.ok) return [];
-      const parsed = await safeParseJson(res, 'Questions API');
-      return Array.isArray(parsed?.data) ? parsed.data : [];
-    } catch {
-      return [];
-    }
+    const key = productId || '__all__';
+    const hit = questionsMemoryCache.get(key);
+    if (hit && Date.now() - hit.timestamp < 30000) return hit.data;
+    if (inFlightQuestions.has(key)) return inFlightQuestions.get(key)!;
+    const p = (async () => {
+      try {
+        const qs = productId ? `?productId=${encodeURIComponent(productId)}` : '';
+        const res = await fetchWithTimeout(apiUrl(`/api/questions${qs}`), {
+          credentials: 'include',
+          headers: authHeaders()
+        }, 8000);
+        if (!res.ok) return hit?.data || [];
+        const parsed = await safeParseJson(res, 'Questions API');
+        const list = Array.isArray(parsed?.data) ? parsed.data : [];
+        questionsMemoryCache.set(key, { data: list, timestamp: Date.now() });
+        return list;
+      } catch {
+        return hit?.data || [];
+      } finally {
+        inFlightQuestions.delete(key);
+      }
+    })();
+    inFlightQuestions.set(key, p);
+    return p;
   },
   askQuestion: async (payload: { productId: string; productName?: string; question: string; authorName?: string }) => {
-    const res = await fetch(apiUrl('/api/questions'), {
+    questionsMemoryCache.clear();
+    const res = await fetchWithTimeout(apiUrl('/api/questions'), {
       method: 'POST',
       credentials: 'include',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -667,7 +780,8 @@ export const questionApi = {
     return parsed.data;
   },
   upvoteQuestion: async (id: string) => {
-    const res = await fetch(apiUrl(`/api/questions/${encodeURIComponent(id)}/upvote`), {
+    questionsMemoryCache.clear();
+    const res = await fetchWithTimeout(apiUrl(`/api/questions/${encodeURIComponent(id)}/upvote`), {
       method: 'POST',
       credentials: 'include',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -840,7 +954,7 @@ export const notificationApi = {
   }
 };
 
-// High-speed In-Memory SWR Cache
+// High-speed In-Memory SWR Cache + Single-Roundtrip Bootstrap Coalescing
 interface ProductCachePayload {
   products: Product[];
   lastVisible: any;
@@ -853,10 +967,94 @@ let inFlightApprovedProductsPromise: Promise<{ products: Product[]; lastVisible:
 let configMemoryCache: { data: any; timestamp: number } | null = null;
 let inFlightConfigPromise: Promise<any> | null = null;
 
+let bannersMemoryCache: { data: any[]; timestamp: number } | null = null;
+let inFlightBannersPromise: Promise<any[]> | null = null;
+
+export interface StorefrontBootstrapPayload {
+  serverTime?: number;
+  config?: any;
+  products?: Product[];
+  coupons?: Partial<Coupon>[];
+}
+
+let inFlightBootstrapPromise: Promise<StorefrontBootstrapPayload | null> | null = null;
+let lastBootstrapAt = 0;
+
+export const bootstrapApi = {
+  loadStorefront: async (force = false): Promise<StorefrontBootstrapPayload | null> => {
+    if (
+      !force &&
+      lastBootstrapAt > 0 &&
+      Date.now() - lastBootstrapAt < 60000 &&
+      configMemoryCache &&
+      initialProductsMemoryCache
+    ) {
+      return {
+        config: configMemoryCache.data,
+        products: initialProductsMemoryCache.products,
+        coupons: publicCouponsMemoryCache?.data || []
+      };
+    }
+
+    if (!force && inFlightBootstrapPromise) {
+      return inFlightBootstrapPromise;
+    }
+
+    const promise = (async (): Promise<StorefrontBootstrapPayload | null> => {
+      try {
+        const res = await fetchWithTimeout(apiUrl('/api/bootstrap'), { credentials: 'include' }, 8000);
+        if (!res.ok) return null;
+        const data = await safeParseJson<any>(res, 'Storefront Bootstrap API');
+        const now = Date.now();
+        lastBootstrapAt = now;
+
+        if (typeof data?.serverTime === 'number') {
+          setServerTimeFromEpoch(data.serverTime);
+        }
+        if (data?.config) {
+          configMemoryCache = { data: data.config, timestamp: now };
+          try {
+            localStorage.setItem('elora-general-config', JSON.stringify(data.config));
+            window.dispatchEvent(new CustomEvent('elora-config-updated', { detail: data.config }));
+          } catch {}
+        }
+        if (Array.isArray(data?.products)) {
+          initialProductsMemoryCache = {
+            products: data.products as Product[],
+            lastVisible: data.products.length,
+            hasMore: false,
+            timestamp: now
+          };
+        }
+        if (Array.isArray(data?.coupons)) {
+          publicCouponsMemoryCache = { data: data.coupons, timestamp: now };
+          try {
+            localStorage.setItem('elora-cached-public-coupons', JSON.stringify(data.coupons));
+          } catch {}
+        }
+
+        return {
+          serverTime: data?.serverTime,
+          config: data?.config,
+          products: Array.isArray(data?.products) ? data.products : undefined,
+          coupons: Array.isArray(data?.coupons) ? data.coupons : undefined
+        };
+      } catch {
+        return null;
+      } finally {
+        inFlightBootstrapPromise = null;
+      }
+    })();
+
+    inFlightBootstrapPromise = promise;
+    return promise;
+  }
+};
+
 export const productApi = {
   getProducts: async (): Promise<Product[]> => {
     try {
-      const res = await fetch(apiUrl('/api/products?includeAll=true'), {
+      const res = await fetchWithTimeout(apiUrl('/api/products?includeAll=true'), {
         credentials: 'include',
         headers: authHeaders()
       });
@@ -879,15 +1077,27 @@ export const productApi = {
       };
     }
 
+    if (!offset && inFlightBootstrapPromise) {
+      await inFlightBootstrapPromise.catch(() => null);
+      if (initialProductsMemoryCache) {
+        return {
+          products: initialProductsMemoryCache.products,
+          lastVisible: initialProductsMemoryCache.lastVisible,
+          hasMore: initialProductsMemoryCache.hasMore
+        };
+      }
+    }
+
     if (!offset && inFlightApprovedProductsPromise) {
       return inFlightApprovedProductsPromise;
     }
 
     const fetchPromise = (async () => {
       try {
-        const res = await fetch(
+        const res = await fetchWithTimeout(
           apiUrl(`/api/products?limit=${limitCount}&offset=${typeof offset === 'number' ? offset : 0}`),
-          { credentials: 'include' }
+          { credentials: 'include' },
+          8000
         );
         if (!res.ok) return { products: [], lastVisible: null, hasMore: false };
         const data = await safeParseJson(res, 'Approved Products API');
@@ -915,7 +1125,7 @@ export const productApi = {
   },
   subscribeProduct: (id: string, callback: (p: Product | null) => void) => {
     let active = true;
-    fetch(apiUrl(`/api/products/${encodeURIComponent(id)}`), { credentials: 'include' })
+    fetchWithTimeout(apiUrl(`/api/products/${encodeURIComponent(id)}`), { credentials: 'include' }, 8000)
       .then((res) => (res.ok ? safeParseJson(res, 'Product Detail API') : null))
       .then((parsed) => {
         if (active && parsed?.data) callback(parsed.data as Product);
@@ -927,7 +1137,8 @@ export const productApi = {
   },
   createProduct: async (data: any) => {
     initialProductsMemoryCache = null;
-    const res = await fetch(apiUrl('/api/products'), {
+    lastBootstrapAt = 0;
+    const res = await fetchWithTimeout(apiUrl('/api/products'), {
       method: 'POST',
       credentials: 'include',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -939,7 +1150,8 @@ export const productApi = {
   },
   updateProduct: async (id: string, data: any) => {
     initialProductsMemoryCache = null;
-    const res = await fetch(apiUrl(`/api/products/${encodeURIComponent(id)}`), {
+    lastBootstrapAt = 0;
+    const res = await fetchWithTimeout(apiUrl(`/api/products/${encodeURIComponent(id)}`), {
       method: 'PUT',
       credentials: 'include',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -951,8 +1163,9 @@ export const productApi = {
   },
   deleteProduct: async (id: string, permanent: boolean = false, deletedBy: string = 'Super Admin') => {
     initialProductsMemoryCache = null;
+    lastBootstrapAt = 0;
     if (permanent) {
-      const res = await fetch(apiUrl(`/api/products/${encodeURIComponent(id)}`), {
+      const res = await fetchWithTimeout(apiUrl(`/api/products/${encodeURIComponent(id)}`), {
         method: 'DELETE',
         credentials: 'include',
         headers: authHeaders()
@@ -968,6 +1181,7 @@ export const productApi = {
   },
   restoreProduct: async (id: string) => {
     initialProductsMemoryCache = null;
+    lastBootstrapAt = 0;
     return productApi.updateProduct(id, {
       isDeleted: false,
       deletedAt: null,
@@ -981,6 +1195,10 @@ export const configApi = {
     if (configMemoryCache && Date.now() - configMemoryCache.timestamp < 120000) {
       return configMemoryCache.data;
     }
+    if (inFlightBootstrapPromise) {
+      await inFlightBootstrapPromise.catch(() => null);
+      if (configMemoryCache) return configMemoryCache.data;
+    }
     if (inFlightConfigPromise) return inFlightConfigPromise;
 
     let localBackup: any = null;
@@ -991,7 +1209,7 @@ export const configApi = {
 
     inFlightConfigPromise = (async () => {
       try {
-        const res = await fetch(apiUrl('/api/site-config'), { credentials: 'include' });
+        const res = await fetchWithTimeout(apiUrl('/api/site-config'), { credentials: 'include' }, 7000);
         if (res.ok) {
           const parsed = await safeParseJson(res, 'Site Config API');
           const data = parsed?.config || parsed;
@@ -1015,11 +1233,12 @@ export const configApi = {
   },
   updateConfig: async (data: any) => {
     configMemoryCache = { data, timestamp: Date.now() };
+    lastBootstrapAt = 0;
     try {
       localStorage.setItem('elora-general-config', JSON.stringify(data));
       window.dispatchEvent(new CustomEvent('elora-config-updated', { detail: data }));
     } catch {}
-    const res = await fetch(apiUrl('/api/site-config'), {
+    const res = await fetchWithTimeout(apiUrl('/api/site-config'), {
       method: 'PUT',
       credentials: 'include',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -1030,17 +1249,29 @@ export const configApi = {
     return parsed?.config || data;
   },
   getBanners: async (): Promise<any[]> => {
-    try {
-      const res = await fetch(apiUrl('/api/site-config/banners'), { credentials: 'include' });
-      if (!res.ok) return [];
-      const parsed = await safeParseJson(res, 'Banners API');
-      return Array.isArray(parsed?.banners) ? parsed.banners : [];
-    } catch {
-      return [];
+    if (bannersMemoryCache && Date.now() - bannersMemoryCache.timestamp < 60000) {
+      return bannersMemoryCache.data;
     }
+    if (inFlightBannersPromise) return inFlightBannersPromise;
+    inFlightBannersPromise = (async () => {
+      try {
+        const res = await fetchWithTimeout(apiUrl('/api/site-config/banners'), { credentials: 'include' }, 7000);
+        if (!res.ok) return bannersMemoryCache?.data || [];
+        const parsed = await safeParseJson(res, 'Banners API');
+        const list = Array.isArray(parsed?.banners) ? parsed.banners : [];
+        bannersMemoryCache = { data: list, timestamp: Date.now() };
+        return list;
+      } catch {
+        return bannersMemoryCache?.data || [];
+      } finally {
+        inFlightBannersPromise = null;
+      }
+    })();
+    return inFlightBannersPromise;
   },
   saveBanner: async (banner: any) => {
-    const res = await fetch(apiUrl('/api/site-config/banners'), {
+    bannersMemoryCache = null;
+    const res = await fetchWithTimeout(apiUrl('/api/site-config/banners'), {
       method: 'POST',
       credentials: 'include',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -1051,7 +1282,8 @@ export const configApi = {
     return parsed.banner;
   },
   deleteBanner: async (id: string) => {
-    const res = await fetch(apiUrl(`/api/site-config/banners/${encodeURIComponent(id)}`), {
+    bannersMemoryCache = null;
+    const res = await fetchWithTimeout(apiUrl(`/api/site-config/banners/${encodeURIComponent(id)}`), {
       method: 'DELETE',
       credentials: 'include',
       headers: authHeaders()
@@ -1235,6 +1467,10 @@ export const couponApi = {
     if (publicCouponsMemoryCache && Date.now() - publicCouponsMemoryCache.timestamp < 120000) {
       return publicCouponsMemoryCache.data;
     }
+    if (inFlightBootstrapPromise) {
+      await inFlightBootstrapPromise.catch(() => null);
+      if (publicCouponsMemoryCache) return publicCouponsMemoryCache.data;
+    }
     if (inFlightCouponsPromise) return inFlightCouponsPromise;
 
     let localCoupons: Partial<Coupon>[] | null = null;
@@ -1245,7 +1481,7 @@ export const couponApi = {
 
     inFlightCouponsPromise = (async () => {
       try {
-        const res = await fetch(apiUrl('/api/coupons/public'));
+        const res = await fetchWithTimeout(apiUrl('/api/coupons/public'), {}, 7000);
         if (res.ok) {
           const data = await safeParseJson(res, 'Public Coupons API');
           if (Array.isArray(data.coupons)) {
@@ -1378,19 +1614,36 @@ export const returnApi = {
   }
 };
 
+let adBoardsMemoryCache: { data: AdBoard[]; timestamp: number } | null = null;
+let inFlightAdBoardsPromise: Promise<AdBoard[]> | null = null;
+
 export const adBoardApi = {
   getAdBoards: async (): Promise<AdBoard[]> => {
-    try {
-      const res = await fetch(apiUrl('/api/ad-boards'), { credentials: 'include' });
-      if (res.ok) {
-        const data = await safeParseJson(res, 'Ad Boards API');
-        if (Array.isArray(data?.data) && data.data.length > 0) return data.data;
+    if (adBoardsMemoryCache && Date.now() - adBoardsMemoryCache.timestamp < 60000) {
+      return adBoardsMemoryCache.data;
+    }
+    if (inFlightAdBoardsPromise) return inFlightAdBoardsPromise;
+    inFlightAdBoardsPromise = (async () => {
+      try {
+        const res = await fetchWithTimeout(apiUrl('/api/ad-boards'), { credentials: 'include' }, 7000);
+        if (res.ok) {
+          const data = await safeParseJson(res, 'Ad Boards API');
+          if (Array.isArray(data?.data) && data.data.length > 0) {
+            adBoardsMemoryCache = { data: data.data, timestamp: Date.now() };
+            return data.data;
+          }
+        }
+      } catch {}
+      finally {
+        inFlightAdBoardsPromise = null;
       }
-    } catch {}
-    return DEFAULT_AD_BOARDS;
+      return adBoardsMemoryCache?.data || DEFAULT_AD_BOARDS;
+    })();
+    return inFlightAdBoardsPromise;
   },
   createAdBoard: async (data: Omit<AdBoard, 'id'>): Promise<AdBoard> => {
-    const res = await fetch(apiUrl('/api/ad-boards'), {
+    adBoardsMemoryCache = null;
+    const res = await fetchWithTimeout(apiUrl('/api/ad-boards'), {
       method: 'POST',
       credentials: 'include',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -1400,7 +1653,8 @@ export const adBoardApi = {
     return parsed?.data || ({ id: `adb-${Date.now()}`, ...data } as AdBoard);
   },
   updateAdBoard: async (id: string, updates: Partial<AdBoard>): Promise<AdBoard> => {
-    const res = await fetch(apiUrl('/api/ad-boards'), {
+    adBoardsMemoryCache = null;
+    const res = await fetchWithTimeout(apiUrl('/api/ad-boards'), {
       method: 'POST',
       credentials: 'include',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
@@ -1410,7 +1664,8 @@ export const adBoardApi = {
     return parsed?.data || ({ id, ...updates } as AdBoard);
   },
   deleteAdBoard: async (id: string): Promise<void> => {
-    await fetch(apiUrl(`/api/ad-boards/${encodeURIComponent(id)}`), {
+    adBoardsMemoryCache = null;
+    await fetchWithTimeout(apiUrl(`/api/ad-boards/${encodeURIComponent(id)}`), {
       method: 'DELETE',
       credentials: 'include',
       headers: authHeaders()

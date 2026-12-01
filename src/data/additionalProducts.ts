@@ -3,7 +3,7 @@ import { Product } from '../types';
 export const ADDITIONAL_20_PRODUCTS: Product[] = [
   {
     id: '10',
-    name: 'Digital Shop Tailored Oxford Button-Down Formal Shirt for Men',
+    name: 'Zentro Tailored Oxford Button-Down Formal Shirt for Men',
     price: 1265,
     originalPrice: 1840,
     category: 'Fashions',
@@ -21,13 +21,13 @@ export const ADDITIONAL_20_PRODUCTS: Product[] = [
     rating: 4.8,
     soldCount: 890,
     freeShipping: true,
-    brand: 'Digital Shop Originals',
+    brand: 'Zentro Originals',
     variants: {
       colors: ['Crisp White', 'Sky Blue', 'Light Lavender'],
       sizes: ['38', '40', '42', '44']
     },
     seller: {
-      name: 'Digital Shop Official Store',
+      name: 'Zentro Official Store',
       rating: 4.9,
       followers: '124k',
       chatResponse: '98%'
@@ -1453,7 +1453,7 @@ export const ADDITIONAL_20_PRODUCTS: Product[] = [
       sizes: ['40', '41', '42', '43', '44']
     },
     seller: {
-      name: 'Digital Shop Official Store',
+      name: 'Zentro Official Store',
       rating: 4.9,
       followers: '124k',
       chatResponse: '98%'

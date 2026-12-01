@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { Product } from '../types';
 import {
   Baby,
@@ -197,18 +196,15 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
       </div>
 
       <div className="grid grid-cols-3 xs:grid-cols-4 sm:grid-cols-5 md:grid-cols-5 lg:grid-cols-7 xl:grid-cols-10 gap-2 sm:gap-3 py-1">
-        {tiles.map((tile, idx) => {
+        {tiles.map((tile) => {
           const active = selectedCategory === tile.key;
 
           return (
-            <motion.button
+            <button
               key={tile.key}
               type="button"
               onClick={() => handleSelect(tile.key)}
               aria-pressed={active}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: Math.min(idx * 0.015, 0.16), duration: 0.16 }}
               className={`group relative flex flex-col items-center text-center w-full rounded-xl sm:rounded-2xl px-2 py-2.5 sm:px-2.5 sm:py-3 transition-all duration-150 cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-orange ${
                 active
                   ? 'bg-orange-50/50 border-2 border-brand-orange shadow-sm'
@@ -240,7 +236,7 @@ export const CategoryGrid: React.FC<CategoryGridProps> = ({
               <span className="mt-auto pt-0.5 text-[10px] sm:text-[11px] font-medium tabular-nums text-gray-500">
                 {isBangla ? `${tile.count}টি পণ্য` : `${tile.count} items`}
               </span>
-            </motion.button>
+            </button>
           );
         })}
       </div>

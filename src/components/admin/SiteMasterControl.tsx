@@ -460,7 +460,7 @@ export const SiteMasterControl: React.FC<SiteMasterControlProps> = ({ onShowToas
                       setFormErrors({ ...formErrors, siteName: '' });
                     }
                   }}
-                  placeholder={t('e.g. Digital Shop T.M', 'যেমন: Digital Shop T.M')}
+                  placeholder={t('e.g. Zentro', 'যেমন: Zentro')}
                   className={`w-full bg-[#0d0d12] border rounded-2xl px-5 py-3.5 text-sm font-bold text-white outline-none transition-colors ${
                     formErrors.siteName
                       ? 'border-rose-500/70 focus:border-rose-500 bg-rose-500/5'
@@ -483,7 +483,7 @@ export const SiteMasterControl: React.FC<SiteMasterControlProps> = ({ onShowToas
                   type="text"
                   value={config.siteTagline}
                   onChange={(e) => setConfig({ ...config, siteTagline: e.target.value })}
-                  placeholder={t('e.g. Digital Shop T.M — Your Trusted Digital Marketplace', 'যেমন: Digital Shop T.M — আপনার বিশ্বস্ত ডিজিটাল মার্কেটপ্লেস')}
+                  placeholder={t('e.g. Zentro — Your Trusted Digital Marketplace', 'যেমন: Zentro — আপনার বিশ্বস্ত ডিজিটাল মার্কেটপ্লেস')}
                   className="w-full bg-[#0d0d12] border border-white/10 rounded-2xl px-5 py-3.5 text-sm font-bold text-white outline-none focus:border-brand-orange transition-colors"
                 />
                 <span className="text-[10px] text-white/30 font-mono block">{t('Shown beside the logo or in the browser title bar.', 'লোগোর পাশে বা ব্রাউজার টাইটেলবারে প্রদর্শিত হবে।')}</span>
@@ -540,7 +540,7 @@ export const SiteMasterControl: React.FC<SiteMasterControlProps> = ({ onShowToas
                       <img src={config.siteLogo} alt={t('Logo', 'লোগো')} className="w-full h-full object-contain p-1" />
                     ) : (
                       <span className="font-black text-brand-orange text-2xl font-mono">
-                        {config.siteName?.trim() ? config.siteName.trim().charAt(0).toUpperCase() : 'L'}
+                        {config.siteName?.trim() ? config.siteName.trim().charAt(0).toUpperCase() : 'Z'}
                       </span>
                     )}
                   </div>
@@ -583,22 +583,22 @@ export const SiteMasterControl: React.FC<SiteMasterControlProps> = ({ onShowToas
                 <div className="flex items-center gap-3">
                   <div className="w-11 h-11 rounded-xl bg-gradient-to-tr from-[#EA580C] via-brand-orange to-[#FBBF24] flex items-center justify-center text-white font-black text-2xl shadow-sm">
                     {config.siteLogo ? (
-                      <img src={config.siteLogo} alt={`${config.siteName || 'Digital Shop'} brand logo preview`} className="w-9 h-9 object-contain" />
+                      <img src={config.siteLogo} alt={`${config.siteName || 'Zentro'} brand logo preview`} className="w-9 h-9 object-contain" />
                     ) : (
-                      config.siteName?.trim() ? config.siteName.trim().charAt(0).toUpperCase() : 'D'
+                      config.siteName?.trim() ? config.siteName.trim().charAt(0).toUpperCase() : 'Z'
                     )}
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-black text-gray-900 text-lg tracking-tight leading-none">
-                        {config.siteName || 'Digital Shop T.M'}
+                        {config.siteName || 'Zentro'}
                       </span>
                       <span className="text-[8px] font-black uppercase bg-orange-100 text-brand-orange px-1.5 py-0.5 rounded font-mono">
-                        T.M
+                        OFFICIAL
                       </span>
                     </div>
                     <p className="text-[10px] font-bold text-gray-500 font-mono mt-1 line-clamp-1">
-                      {config.siteTagline || t('Digital Shop T.M — Your Trusted Digital Marketplace', 'Digital Shop T.M — আপনার বিশ্বস্ত ডিজিটাল মার্কেটপ্লেস')}
+                      {config.siteTagline || t('Zentro — Your Trusted Digital Marketplace', 'Zentro — আপনার বিশ্বস্ত ডিজিটাল মার্কেটপ্লেস')}
                     </p>
                   </div>
                 </div>

@@ -439,7 +439,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                           </button>
                           <div className="h-3 w-[1px] bg-gray-200" />
                           <div className="text-gray-400">
-                            {t('Brand:', 'ব্র্যান্ড:')} <span className="text-blue-500 hover:underline cursor-pointer font-bold font-mono">{product.brand || "Digital Shop"}</span>
+                            {t('Brand:', 'ব্র্যান্ড:')} <span className="text-blue-500 hover:underline cursor-pointer font-bold font-mono">{product.brand || "Zentro"}</span>
                           </div>
                           <div className="h-3 w-[1px] bg-gray-200" />
                           <button 
@@ -765,7 +765,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                           <div className="min-w-0 flex-1">
                             <p className="text-[8px] text-gray-400 font-bold uppercase tracking-widest font-mono">{t('Merchant Seller', 'বিক্রেতা প্রতিষ্ঠান')}</p>
                             <span className="text-xs font-black text-gray-900 block truncate uppercase tracking-tight mt-0.5">
-                              {product.brand || "Digital Shop Official Store"}
+                              {product.brand || "Zentro Official Store"}
                             </span>
                             <span className="inline-block mt-1 bg-purple-700 text-white text-[8px] font-black px-1.5 py-0.5 rounded font-mono uppercase tracking-wider">
                               {t('Verified Merchant', 'যাচাইকৃত বিক্রেতা')}
@@ -773,7 +773,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                           </div>
                           
                           <button 
-                            onClick={() => onChatWithSeller(product.brand || "Digital Shop Merchant")}
+                            onClick={() => onChatWithSeller(product.brand || "Zentro Merchant")}
                             className="px-3 py-2 bg-blue-50 hover:bg-blue-100 hover:text-blue-700 border border-blue-100 text-blue-600 text-[10px] font-black uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                           >
                             <MessageCircle size={12} /> {t('Chat', 'চ্যাট')}
@@ -891,7 +891,7 @@ export const ProductModal: React.FC<ProductModalProps> = ({
                         { label: t('Product Name', 'পণ্যের নাম'), value: product.name },
                         { label: t('Category', 'ক্যাটাগরি'), value: translateCategory(product.category) },
                         { label: t('Authenticity Guarantee', 'অরিজিনাল নিশ্চয়তা'), value: t('100% Genuine Certified', '১০০% আসল ও প্রত্যয়িত') },
-                        { label: t('Brand & Manufacturer', 'ব্র্যান্ড ও প্রস্তুতকারক'), value: product.brand || t('Digital Shop Collection', 'ডিজিটাল শপ কালেকশন') },
+                        { label: t('Brand & Manufacturer', 'ব্র্যান্ড ও প্রস্তুতকারক'), value: product.brand || t('Zentro Collection', 'Zentro কালেকশন') },
                         { label: t('Packaging', 'প্যাকেজিং'), value: t('Tamper-Proof Secure Box', 'সুরক্ষিত ও সিল করা বক্স') }
                       ]).map((spec, i) => (
                         <div key={i} className="flex gap-4 text-xs py-2 border-b border-gray-50 font-sans">

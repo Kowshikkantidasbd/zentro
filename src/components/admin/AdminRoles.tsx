@@ -670,7 +670,7 @@ export const AdminRoles: React.FC<AdminRolesProps> = ({
                     type="email"
                     required
                     disabled={!!editingAdmin}
-                    placeholder="e.g. admin@digitalshop.com"
+                    placeholder="e.g. admin@zentro.com.bd"
                     value={formEmail}
                     onChange={e => setFormEmail(e.target.value)}
                     className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-xs text-white outline-none focus:border-brand-orange transition-colors disabled:opacity-60 disabled:cursor-not-allowed"

@@ -245,7 +245,7 @@ export function InvoicePage({ orders }: InvoicePageProps) {
     );
   }
 
-  const storeName = siteConfig?.siteName || 'Digital Shop T.M';
+  const storeName = siteConfig?.siteName || 'Zentro';
   const storeAddress =
     siteConfig?.officeAddress ||
     t(
@@ -253,7 +253,7 @@ export function InvoicePage({ orders }: InvoicePageProps) {
       'স্যুইট ৬বি, নাভানা টাওয়ার, ৪৫ গুলশান এভিনিউ, ঢাকা-১২১২, বাংলাদেশ'
     );
   const storePhone = siteConfig?.hotlinePhone || '+880 9612-880000';
-  const storeEmail = siteConfig?.supportEmail || 'support@digitalshop.com.bd';
+  const storeEmail = siteConfig?.supportEmail || 'support@zentro.com.bd';
   const currency = siteConfig?.currencySymbol || '৳';
 
   const cleanOrderCode = String(order.id || 'ORDER')

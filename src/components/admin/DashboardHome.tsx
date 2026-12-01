@@ -107,7 +107,7 @@ export const DashboardHome: React.FC<DashboardHomeProps> = ({ products = [], ord
 
   const handleDownloadReport = () => {
     const lines = [
-      t('DIGITAL SHOP - EXECUTIVE PERFORMANCE REPORT', 'ডিজিটাল শপ - এক্সিকিউটিভ পারফরম্যান্স রিপোর্ট'),
+      t('ZENTRO - EXECUTIVE PERFORMANCE REPORT', 'ZENTRO - এক্সিকিউটিভ পারফরম্যান্স রিপোর্ট'),
       `${t('Generated At:', 'তৈরির সময়:')} ${new Date().toLocaleString(dateLocale)}`,
       '',
       t('--- FINANCIAL & KPI OVERVIEW ---', '--- আর্থিক ও কেপিআই সারসংক্ষেপ ---'),

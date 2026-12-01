@@ -68,8 +68,8 @@ export const LiveChatWidget: React.FC<LiveChatWidgetProps> = ({
 
   const buildGreeting = () =>
     isBangla
-      ? `হ্যালো ${user?.name ? user.name.split(' ')[0] : 'বন্ধু'}! Digital Shop T.M-এ স্বাগতম। অর্ডার, কুপন, ডেলিভারি বা যেকোনো পণ্যের দাম জানতে লিখুন — সাথে সাথেই উত্তর পাবেন!`
-      : `Hello ${user?.name ? user.name.split(' ')[0] : 'there'}! Welcome to Digital Shop T.M. Ask me about any product, price, coupon, or delivery — instant replies 24/7.`;
+      ? `হ্যালো ${user?.name ? user.name.split(' ')[0] : 'বন্ধু'}! Zentro-এ স্বাগতম। অর্ডার, কুপন, ডেলিভারি বা যেকোনো পণ্যের দাম জানতে লিখুন — সাথে সাথেই উত্তর পাবেন!`
+      : `Hello ${user?.name ? user.name.split(' ')[0] : 'there'}! Welcome to Zentro. Ask me about any product, price, coupon, or delivery — instant replies 24/7.`;
 
   const [messages, setMessages] = useState<Message[]>(() => {
     try {
@@ -206,8 +206,8 @@ export const LiveChatWidget: React.FC<LiveChatWidgetProps> = ({
 
     if (/^(hi|hello|hey|salam|assalamu|হ্যালো|হাই|সালাম)[!.\s]*$/i.test(lower)) {
       return useBn
-        ? `হ্যালো! আসসালামু আলাইকুম। আমি Digital Shop T.M ইনস্ট্যান্ট অ্যাসিস্ট্যান্ট — অর্ডার, কুপন, ডেলিভারি বা যেকোনো পণ্য সম্পর্কে সাথে সাথে জিজ্ঞাসা করুন!`
-        : `Hello! I'm your Digital Shop T.M Instant Assistant. Ask me about any product, promo code, delivery rate, or order status!`;
+        ? `হ্যালো! আসসালামু আলাইকুম। আমি Zentro ইনস্ট্যান্ট অ্যাসিস্ট্যান্ট — অর্ডার, কুপন, ডেলিভারি বা যেকোনো পণ্য সম্পর্কে সাথে সাথে জিজ্ঞাসা করুন!`
+        : `Hello! I'm your Zentro Instant Assistant. Ask me about any product, promo code, delivery rate, or order status!`;
     }
 
     // 0ms Instant Product Catalog Lookup when the customer mentions a product, brand, price, or stock
@@ -274,7 +274,7 @@ export const LiveChatWidget: React.FC<LiveChatWidgetProps> = ({
         signal: controller.signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          product: { id: 'store-concierge', name: 'Digital Shop T.M Storefront' },
+          product: { id: 'store-concierge', name: 'Zentro Storefront' },
           userMessage: raw,
           fastMode: true,
           history: messages.slice(-3).map((m) => ({
@@ -409,7 +409,7 @@ export const LiveChatWidget: React.FC<LiveChatWidgetProps> = ({
                   >
                     {msg.sender === 'bot' && (
                       <div className="w-7 h-7 rounded-full bg-brand-orange text-white flex items-center justify-center shrink-0 mt-1 shadow-xs text-xs font-black">
-                        D
+                        Z
                       </div>
                     )}
 
@@ -441,7 +441,7 @@ export const LiveChatWidget: React.FC<LiveChatWidgetProps> = ({
               {isTyping && (
                 <div className="flex items-center gap-2 text-xs text-gray-400 font-medium">
                   <div className="w-7 h-7 rounded-full bg-brand-orange text-white flex items-center justify-center text-xs font-black">
-                    D
+                    Z
                   </div>
                   <div className="p-3 bg-white rounded-2xl rounded-tl-none border border-gray-100 flex gap-1 shadow-2xs">
                     <span className="w-1.5 h-1.5 rounded-full bg-gray-400 animate-bounce" />

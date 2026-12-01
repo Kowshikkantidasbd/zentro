@@ -1,7 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { configApi } from '../services/api';
+import { useSiteConfig } from '../hooks/useSiteConfig';
 import { useLanguage } from '../contexts/LanguageContext';
 
 interface SlideData {
@@ -95,43 +95,39 @@ const DEFAULT_MOBILE_SLIDES_BN: SlideData[] = [
 export const MobileHeroBanner: React.FC = () => {
   const navigate = useNavigate();
   const { isBangla } = useLanguage();
+  const { siteConfig } = useSiteConfig();
   const [activeIdx, setActiveIdx] = useState(0);
-  const [customSlides, setCustomSlides] = useState<SlideData[] | null>(null);
   const [isHovered, setIsHovered] = useState(false);
   const touchStartXRef = useRef<number | null>(null);
   const didSwipeRef = useRef(false);
-  const slides = customSlides || (isBangla ? DEFAULT_MOBILE_SLIDES_BN : DEFAULT_MOBILE_SLIDES);
 
-  // Sync CMS / dynamic banner configuration if configured
-  useEffect(() => {
-    const fetchBanners = async () => {
-      try {
-        const config = await configApi.getConfig();
-        if (config && Array.isArray(config.banners) && config.banners.length > 0) {
-          const mapped = config.banners.map((b: any, idx: number) => {
-            const rawImg = b.image ? String(b.image) : '';
-            const cleanImg =
-              !rawImg || rawImg.includes('photo-1441986300917-64674bd600d8')
-                ? DEFAULT_MOBILE_SLIDES[idx % DEFAULT_MOBILE_SLIDES.length].image
-                : rawImg;
-            return {
-              badge: b.badge || 'EXCLUSIVE ACCESS',
-              title: b.title || 'Premium Mall Experience',
-              subtitle: b.subtitle || 'Curated luxury fashion, electronics & express nationwide delivery.',
-              cta: b.cta || 'EXPLORE MALL',
-              link: b.targetUrl || '/search?category=All',
-              image: cleanImg,
-              tag: b.headlinePrefix || 'FEATURED'
-            };
-          });
-          setCustomSlides(mapped);
-        }
-      } catch (err) {
-        console.error('Error fetching dynamic banners for mobile:', err);
-      }
-    };
-    fetchBanners();
-  }, []);
+  const optimizeMobileImage = (url: string) =>
+    url.includes('images.unsplash.com')
+      ? url.replace(/w=\d+/, 'w=800').replace(/q=\d+/, 'q=75')
+      : url;
+
+  const slides = useMemo<SlideData[]>(() => {
+    if (Array.isArray(siteConfig?.banners) && siteConfig.banners.length > 0) {
+      return siteConfig.banners.map((b: any, idx: number) => {
+        const rawImg = b.image ? String(b.image) : '';
+        const cleanImg =
+          !rawImg || rawImg.includes('photo-1441986300917-64674bd600d8')
+            ? DEFAULT_MOBILE_SLIDES[idx % DEFAULT_MOBILE_SLIDES.length].image
+            : rawImg;
+        return {
+          badge: b.badge || 'EXCLUSIVE ACCESS',
+          title: b.title || 'Premium Mall Experience',
+          subtitle: b.subtitle || 'Curated luxury fashion, electronics & express nationwide delivery.',
+          cta: b.cta || 'EXPLORE MALL',
+          link: b.targetUrl || '/search?category=All',
+          image: optimizeMobileImage(cleanImg),
+          tag: b.headlinePrefix || 'FEATURED'
+        };
+      });
+    }
+    const base = isBangla ? DEFAULT_MOBILE_SLIDES_BN : DEFAULT_MOBILE_SLIDES;
+    return base.map((s) => ({ ...s, image: optimizeMobileImage(s.image) }));
+  }, [siteConfig?.banners, isBangla]);
 
   // Auto-rotating timer with pause on user interaction
   useEffect(() => {
@@ -221,26 +217,17 @@ export const MobileHeroBanner: React.FC = () => {
         }}
         className="relative w-full h-[185px] xs:h-[210px] sm:h-[260px] md:h-[300px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm border border-gray-200/80 cursor-pointer select-none bg-gray-100 group outline-none focus-visible:ring-2 focus-visible:ring-brand-orange"
       >
-        {/* Pure Full-Bleed Banner Photography (Zero text overlay) */}
-        {slides.map((s, idx) => {
-          const isActive = idx === activeIdx;
-          return (
-            <img
-              key={idx}
-              src={s.image}
-              alt={s.title}
-              fetchPriority={idx === 0 ? "high" : "auto"}
-              loading={idx === 0 ? "eager" : "lazy"}
-              decoding={idx === 0 ? "sync" : "async"}
-              draggable={false}
-              className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 ease-out ${
-                isActive 
-                  ? 'opacity-100 scale-100 group-hover:scale-[1.03]' 
-                  : 'opacity-0 scale-105 pointer-events-none'
-              }`}
-            />
-          );
-        })}
+        {/* Pure Full-Bleed Banner Photography - only mounts active slide to save bandwidth & memory */}
+        <img
+          key={slide.image}
+          src={slide.image}
+          alt={slide.title}
+          fetchPriority={activeIdx === 0 ? 'high' : 'auto'}
+          loading={activeIdx === 0 ? 'eager' : 'lazy'}
+          decoding={activeIdx === 0 ? 'sync' : 'async'}
+          draggable={false}
+          className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+        />
 
         {/* Tablet/Desktop Hover Navigation Arrows */}
         <button

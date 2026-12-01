@@ -53,11 +53,11 @@ const ROUTE_SEO: Record<string, { en: { title: string; description: string }; bn
   '/invoice': {
     en: {
       title: `Official Invoice & Receipt — ${DEFAULT_SITE_CONFIG.siteName}`,
-      description: 'Download and print verified digital tax invoices for your authentic orders on Digital Shop T.M.'
+      description: 'Download and print verified digital tax invoices for your authentic orders on Zentro.'
     },
     bn: {
       title: `অফিশিয়াল চালান ও রসিদ — ${DEFAULT_SITE_CONFIG.siteName}`,
-      description: 'Digital Shop T.M-এ আপনার অর্ডারের যাচাইকৃত ডিজিটাল ট্যাক্স চালান ডাউনলোড ও প্রিন্ট করুন।'
+      description: 'Zentro-এ আপনার অর্ডারের যাচাইকৃত ডিজিটাল ট্যাক্স চালান ডাউনলোড ও প্রিন্ট করুন।'
     }
   },
   '/admin': {

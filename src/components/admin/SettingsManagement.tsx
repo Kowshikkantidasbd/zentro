@@ -15,10 +15,10 @@ export const SettingsManagement: React.FC = () => {
   const { showToast } = useToast();
 
   const [tagline, setTagline] = useState('Premium Comfort Fit Clothing for Everyone');
-  const [metaKeywords, setMetaKeywords] = useState('shopping, ecommerce, gadgets, lifestyle, digital shop tm, authentic products');
+  const [metaKeywords, setMetaKeywords] = useState('shopping, ecommerce, gadgets, lifestyle, zentro, authentic products');
   const [themeSkin, setThemeSkin] = useState('#F57224');
   const [glassmorphism, setGlassmorphism] = useState(true);
-  const [officialEmail, setOfficialEmail] = useState('support@digitalshoptm.com');
+  const [officialEmail, setOfficialEmail] = useState('support@zentro.com.bd');
   const [hotline, setHotline] = useState('+123 456 789 000');
 
   const [isDeploying, setIsDeploying] = useState(false);
@@ -144,7 +144,7 @@ export const SettingsManagement: React.FC = () => {
                   <div className="space-y-4">
                      <p className="text-[9px] font-black uppercase tracking-widest text-gray-400 ml-1">{t('Desktop Logo', 'ডেস্কটপ লোগো')}</p>
                      <div className="h-32 bg-gray-50 rounded-[2rem] border-2 border-dashed border-gray-200 flex flex-col items-center justify-center text-gray-400 hover:border-brand-orange hover:bg-orange-50/50 transition-all cursor-pointer">
-                        <span className="font-black italic text-xl text-brand-navy">Digital Shop T.M</span>
+                        <span className="font-black italic text-xl text-brand-navy">Zentro</span>
                      </div>
                   </div>
                   <div className="space-y-4">

@@ -108,7 +108,7 @@ export const useSiteConfig = (): UseSiteConfigReturn => {
       ...base,
       siteTagline:
         base.siteTagline === DEFAULT_SITE_CONFIG.siteTagline
-          ? (isBangla ? 'Digital Shop T.M — আপনার বিশ্বস্ত ডিজিটাল মার্কেটপ্লেস' : DEFAULT_SITE_CONFIG.siteTagline)
+          ? (isBangla ? 'Zentro — আপনার বিশ্বস্ত ডিজিটাল মার্কেটপ্লেস' : DEFAULT_SITE_CONFIG.siteTagline)
           : base.siteTagline,
       officeAddress:
         base.officeAddress === DEFAULT_SITE_CONFIG.officeAddress
@@ -150,7 +150,7 @@ export const useSiteConfig = (): UseSiteConfigReturn => {
         base.aboutUsText === DEFAULT_SITE_CONFIG.aboutUsText
           ? (isBangla
               ? DEFAULT_SITE_CONFIG.aboutUsText
-              : 'Digital Shop T.M is Bangladesh’s trusted online marketplace. We deliver genuine brand products, gadgets, and quality lifestyle items directly from authorized distributors and trusted merchants with fast nationwide delivery.')
+              : 'Zentro is Bangladesh’s trusted online marketplace. We deliver genuine brand products, gadgets, and quality lifestyle items directly from authorized distributors and trusted merchants with fast nationwide delivery.')
           : base.aboutUsText,
       shippingPolicy:
         base.shippingPolicy === DEFAULT_SITE_CONFIG.shippingPolicy

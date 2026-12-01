@@ -238,8 +238,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOrders, onOpenChat }) => {
       q: 'Are all products 100% genuine and authentic?',
       bengali: 'সকল পণ্য কি ১০০% আসল ও অরিজিনাল?',
       category: 'orders',
-      a: 'Every product sold on Digital Shop T.M is sourced directly from certified authorized brand distributors with genuine manufacturer warranties.',
-      aBn: 'Digital Shop T.M-এ বিক্রি হওয়া প্রতিটি পণ্য অনুমোদিত ব্র্যান্ড ডিস্ট্রিবিউটরদের কাছ থেকে সরাসরি সংগৃহীত এবং মূল ওয়ারেন্টিসহ আসে।'
+      a: 'Every product sold on Zentro is sourced directly from certified authorized brand distributors with genuine manufacturer warranties.',
+      aBn: 'Zentro-এ বিক্রি হওয়া প্রতিটি পণ্য অনুমোদিত ব্র্যান্ড ডিস্ট্রিবিউটরদের কাছ থেকে সরাসরি সংগৃহীত এবং মূল ওয়ারেন্টিসহ আসে।'
     }
   ];
 
@@ -255,7 +255,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOrders, onOpenChat }) => {
 
   const hotlineDisplay = siteConfig?.hotlinePhone || '+880 9612-880000';
   const whatsappDisplay = siteConfig?.whatsappNumber || hotlineDisplay;
-  const emailDisplay = siteConfig?.supportEmail || 'support@digitalshop.com.bd';
+  const emailDisplay = siteConfig?.supportEmail || 'support@zentro.com.bd';
   const addressDisplay = siteConfig?.officeAddress || 'Suite 6B, Navana Tower, 45 Gulshan Avenue, Gulshan 1, Dhaka-1212, Bangladesh';
 
   return (
@@ -398,14 +398,14 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOrders, onOpenChat }) => {
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#ea580c] via-brand-orange to-amber-400 text-white flex items-center justify-center font-luxury font-black text-lg shadow-lg shadow-orange-500/20 overflow-hidden shrink-0">
                 {siteConfig?.siteLogo ? (
-                  <img src={siteConfig.siteLogo} alt={`${siteConfig?.siteName || 'Digital Shop T.M'} Official Brand Logo`} className="w-full h-full object-contain p-1" />
+                  <img src={siteConfig.siteLogo} alt={`${siteConfig?.siteName || 'Zentro'} Official Brand Logo`} className="w-full h-full object-contain p-1" />
                 ) : (
-                  siteConfig?.siteName?.charAt(0) || 'D'
+                  siteConfig?.siteName?.charAt(0) || 'Z'
                 )}
               </div>
               <div>
                 <span className="text-lg sm:text-xl font-black tracking-tight text-white font-luxury block leading-none">
-                  {siteConfig?.siteName || 'Digital Shop T.M'}
+                  {siteConfig?.siteName || 'Zentro'}
                 </span>
                 <span className="text-[11px] text-slate-400 mt-1 block">
                   {t('Flagship Online Marketplace · Bangladesh', 'বাংলাদেশের বিশ্বস্ত ডিজিটাল মার্কেটপ্লেস')}
@@ -416,7 +416,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOrders, onOpenChat }) => {
             <p className="text-xs text-slate-400 leading-relaxed max-w-md lg:max-w-sm">
               {siteConfig?.aboutUsText || t(
                 'Curated authentic smartphones, computing gear, fashion, and home essentials sourced from certified brand partners with nationwide doorstep delivery.',
-                'Digital Shop T.M সরাসরি অনুমোদিত ব্র্যান্ড পার্টনার থেকে আসল ইলেকট্রনিক্স, গ্যাজেট, ফ্যাশন ও লাইফস্টাইল পণ্য দ্রুত সারাদেশে পৌঁছে দেয়।'
+                'Zentro সরাসরি অনুমোদিত ব্র্যান্ড পার্টনার থেকে আসল ইলেকট্রনিক্স, গ্যাজেট, ফ্যাশন ও লাইফস্টাইল পণ্য দ্রুত সারাদেশে পৌঁছে দেয়।'
               )}
             </p>
 
@@ -652,7 +652,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOrders, onOpenChat }) => {
         {/* 4. Crisp Bottom Legal & Utility Bar (md:pr-20 keeps clear of floating LiveChatWidget) */}
         <div className="pt-5 sm:pt-6 border-t border-white/[0.08] flex flex-col md:flex-row justify-between items-center gap-3.5 sm:gap-4 text-xs text-slate-400 md:pr-20">
           <p className="text-center md:text-left tabular-nums">
-            © {new Date().getFullYear()} {siteConfig?.siteName || 'Digital Shop T.M'}. {t('All rights reserved.', 'সর্বস্বত্ব সংরক্ষিত।')}
+            © {new Date().getFullYear()} {siteConfig?.siteName || 'Zentro'}. {t('All rights reserved.', 'সর্বস্বত্ব সংরক্ষিত।')}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2.5">
@@ -844,7 +844,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOrders, onOpenChat }) => {
                           type="button"
                           onClick={() => {
                             setActiveModal(null);
-                            if (onOpenChat) onOpenChat('Digital Shop T.M Courier Logistics');
+                            if (onOpenChat) onOpenChat('Zentro Courier Logistics');
                           }}
                           className="text-brand-orange font-bold hover:underline cursor-pointer text-left sm:text-right"
                         >
@@ -984,7 +984,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOrders, onOpenChat }) => {
                       type="button"
                       onClick={() => {
                         setActiveModal(null);
-                        if (onOpenChat) onOpenChat('Digital Shop T.M Returns Concierge');
+                        if (onOpenChat) onOpenChat('Zentro Returns Concierge');
                       }}
                       className="flex-1 py-3.5 bg-brand-orange text-white text-xs font-black uppercase tracking-widest rounded-xl hover:bg-brand-orange-light transition-all cursor-pointer"
                     >
@@ -1009,7 +1009,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOrders, onOpenChat }) => {
                       <Store size={22} />
                     </div>
                     <div>
-                      <h3 className="text-lg sm:text-xl font-black text-gray-900 font-display">{t('Become a Seller on Digital Shop T.M', 'Digital Shop T.M-এ সেলার হিসেবে যুক্ত হোন')}</h3>
+                      <h3 className="text-lg sm:text-xl font-black text-gray-900 font-display">{t('Become a Seller on Zentro', 'Zentro-এ সেলার হিসেবে যুক্ত হোন')}</h3>
                       <p className="text-xs text-gray-400 font-mono">{t('Join as a merchant and grow your business', 'মার্চেন্ট হিসেবে যুক্ত হোন ও ব্যবসা বড় করুন')}</p>
                     </div>
                   </div>
@@ -1276,7 +1276,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOrders, onOpenChat }) => {
                         type="button"
                         onClick={() => {
                           setActiveModal(null);
-                          if (onOpenChat) onOpenChat('Digital Shop T.M 24/7 Support');
+                          if (onOpenChat) onOpenChat('Zentro 24/7 Support');
                         }}
                         className="p-3 bg-brand-orange text-white rounded-xl flex items-center gap-2.5 hover:bg-brand-orange-light transition-all cursor-pointer shadow-sm"
                       >
@@ -1309,8 +1309,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOrders, onOpenChat }) => {
                       <h4 className="text-sm font-black text-gray-900 uppercase">{t('1. Introduction & Security Commitment', '১. পরিচিতি ও নিরাপত্তা প্রতিশ্রুতি')}</h4>
                       <p className="mt-1">
                         {t(
-                          'Digital Shop T.M values your privacy. We implement end-to-end 256-bit SSL encryption to safeguard all your personal data, orders, contact numbers, and delivery addresses.',
-                          'Digital Shop T.M আপনার গোপনীয়তাকে সর্বোচ্চ গুরুত্ব দেয়। আপনার ব্যক্তিগত তথ্য, অর্ডার, ফোন নম্বর ও ঠিকানা সুরক্ষিত রাখতে আমরা ২৫৬-বিট SSL এনক্রিপশন ব্যবহার করি।'
+                          'Zentro values your privacy. We implement end-to-end 256-bit SSL encryption to safeguard all your personal data, orders, contact numbers, and delivery addresses.',
+                          'Zentro আপনার গোপনীয়তাকে সর্বোচ্চ গুরুত্ব দেয়। আপনার ব্যক্তিগত তথ্য, অর্ডার, ফোন নম্বর ও ঠিকানা সুরক্ষিত রাখতে আমরা ২৫৬-বিট SSL এনক্রিপশন ব্যবহার করি।'
                         )}
                       </p>
                     </div>
@@ -1339,8 +1339,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOrders, onOpenChat }) => {
                       <h4 className="text-sm font-black text-gray-900 uppercase">{t('4. Your Data Rights', '৪. আপনার তথ্যের অধিকার')}</h4>
                       <p className="mt-1">
                         {t(
-                          'You have the right to request a copy of your stored data, update your address information in your profile, or request complete account erasure at any time by contacting privacy@digitalshoptm.com.',
-                          'আপনি যেকোনো সময় সংরক্ষিত তথ্যের কপি চাইতে, প্রোফাইল ঠিকানা আপডেট করতে অথবা privacy@digitalshoptm.com-এ যোগাযোগ করে অ্যাকাউন্ট মুছে ফেলার অনুরোধ করতে পারেন।'
+                          'You have the right to request a copy of your stored data, update your address information in your profile, or request complete account erasure at any time by contacting privacy@zentro.com.bd.',
+                          'আপনি যেকোনো সময় সংরক্ষিত তথ্যের কপি চাইতে, প্রোফাইল ঠিকানা আপডেট করতে অথবা privacy@zentro.com.bd-এ যোগাযোগ করে অ্যাকাউন্ট মুছে ফেলার অনুরোধ করতে পারেন।'
                         )}
                       </p>
                     </div>
@@ -1374,8 +1374,8 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOrders, onOpenChat }) => {
                       <h4 className="text-sm font-black text-gray-900 uppercase">{t('1. Authenticity Guarantee', '১. অরিজিনাল পণ্যের নিশ্চয়তা')}</h4>
                       <p className="mt-1">
                         {t(
-                          'All items sold through Digital Shop T.M are 100% genuine, brand-new, and sourced directly from official brand partners or authorized distributors. If any product is proven non-authentic, you are entitled to a 200% refund.',
-                          'Digital Shop T.M-এ বিক্রি হওয়া প্রতিটি পণ্য ১০০% অরিজিনাল ও ব্র্যান্ডের অনুমোদিত ডিস্ট্রিবিউটর থেকে সংগৃহীত। কোনো পণ্য নকল প্রমাণিত হলে ২০০% রিফান্ড পাবেন।'
+                          'All items sold through Zentro are 100% genuine, brand-new, and sourced directly from official brand partners or authorized distributors. If any product is proven non-authentic, you are entitled to a 200% refund.',
+                          'Zentro-এ বিক্রি হওয়া প্রতিটি পণ্য ১০০% অরিজিনাল ও ব্র্যান্ডের অনুমোদিত ডিস্ট্রিবিউটর থেকে সংগৃহীত। কোনো পণ্য নকল প্রমাণিত হলে ২০০% রিফান্ড পাবেন।'
                         )}
                       </p>
                     </div>
@@ -1384,7 +1384,7 @@ export const Footer: React.FC<FooterProps> = ({ onOpenOrders, onOpenChat }) => {
                       <h4 className="text-sm font-black text-gray-900 uppercase">{t('2. Order Acceptance & Pricing', '২. অর্ডার গ্রহণ ও মূল্য নির্ধারণ')}</h4>
                       <p className="mt-1">
                         {t(
-                          'All product prices are quoted in Bangladeshi Taka (BDT) inclusive of applicable taxes. In rare instances of pricing errors, Digital Shop T.M reserves the right to cancel the order and provide a full refund.',
+                          'All product prices are quoted in Bangladeshi Taka (BDT) inclusive of applicable taxes. In rare instances of pricing errors, Zentro reserves the right to cancel the order and provide a full refund.',
                           'সকল পণ্যের মূল্য বাংলাদেশি টাকায় (BDT) নির্ধারিত। কোনো মূল্যে অনিচ্ছাকৃত ভুল থাকলে প্রতিষ্ঠান অর্ডার বাতিল করে সম্পূর্ণ অর্থ ফেরত দেওয়ার অধিকার রাখে।'
                         )}
                       </p>

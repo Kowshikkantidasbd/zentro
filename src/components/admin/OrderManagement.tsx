@@ -719,7 +719,7 @@ export const OrderManagement: React.FC<OrderManagementProps> = ({ orders = [], o
                   <div key={o.id} className="bg-white border border-gray-200 rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
                     <div className="flex flex-wrap justify-between gap-4 border-b border-gray-100 pb-5">
                       <div>
-                        <div className="text-xl font-black text-brand-navy">DIGITAL SHOP T.M</div>
+                        <div className="text-xl font-black text-brand-navy">ZENTRO</div>
                         <div className="text-[10px] font-black uppercase tracking-widest text-gray-400 mt-1">
                           {t('OFFICIAL TAX INVOICE', 'অফিশিয়াল ট্যাক্স চালান')}
                         </div>

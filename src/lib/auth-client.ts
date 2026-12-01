@@ -53,7 +53,31 @@ export function authHeaders(extra: Record<string, string> = {}): Record<string, 
   };
 }
 
+const SESSION_CACHE_TTL_MS = 20_000;
+let sessionMemoryCache: { data: BetterAuthResponse; expiresAt: number } | null = null;
+let inFlightSessionPromise: Promise<BetterAuthResponse> | null = null;
+
+export function clearSessionCache() {
+  sessionMemoryCache = null;
+  inFlightSessionPromise = null;
+}
+
+async function fetchWithTimeout(
+  input: RequestInfo | URL,
+  init: RequestInit = {},
+  timeoutMs = 6000
+): Promise<Response> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(input, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export function dispatchAuthChanged(user: UserType | null = null) {
+  clearSessionCache();
   try {
     window.dispatchEvent(new CustomEvent('elora-auth-changed', { detail: user }));
   } catch {}
@@ -125,7 +149,7 @@ function buildUserFromFirebase(fbUser: FirebaseUser): UserType {
   };
 }
 
-function waitForFirebaseAuthUser(timeoutMs = 1800): Promise<FirebaseUser | null> {
+function waitForFirebaseAuthUser(timeoutMs = 450): Promise<FirebaseUser | null> {
   if (!isFirebaseConfigured) return Promise.resolve(null);
   if (firebaseAuth.currentUser) return Promise.resolve(firebaseAuth.currentUser);
   return new Promise((resolve) => {
@@ -178,100 +202,134 @@ export const authClient = {
     }
   },
 
-  async getSession(): Promise<BetterAuthResponse> {
-    try {
-      const res = await fetch(buildAuthUrl('/api/auth/get-session'), {
-        method: 'GET',
-        credentials: 'include',
-        headers: authHeaders()
-      });
+  async getSession(forceRefresh = false): Promise<BetterAuthResponse> {
+    if (!forceRefresh && sessionMemoryCache && sessionMemoryCache.expiresAt > Date.now()) {
+      return sessionMemoryCache.data;
+    }
+    if (!forceRefresh && inFlightSessionPromise) {
+      return inFlightSessionPromise;
+    }
 
-      let sessionUser: UserType | null = null;
-      let sessionObj: BetterAuthSession | null = null;
-
-      if (res.ok) {
-        const data = await parseJsonSafe<BetterAuthResponse>(res);
-        if (data?.session?.token) {
-          setStoredToken(data.session.token);
-        }
-        if (data?.user) {
-          sessionUser = data.user;
-          sessionObj = data.session || null;
-        }
-      }
-
-      // If Better Auth cookie session wasn't returned, validate stored Bearer token via /api/auth/profile
-      if (!sessionUser && getStoredToken()) {
-        try {
-          const profRes = await fetch(buildAuthUrl('/api/auth/profile'), {
+    const promise = (async (): Promise<BetterAuthResponse> => {
+      try {
+        const res = await fetchWithTimeout(
+          buildAuthUrl('/api/auth/get-session'),
+          {
             method: 'GET',
             credentials: 'include',
             headers: authHeaders()
-          });
+          },
+          6000
+        );
+
+        let sessionUser: UserType | null = null;
+        let sessionObj: BetterAuthSession | null = null;
+
+        if (res.ok) {
+          const data = await parseJsonSafe<BetterAuthResponse>(res);
+          if (data?.session?.token) {
+            setStoredToken(data.session.token);
+          }
+          if (data?.user) {
+            sessionUser = data.user;
+            sessionObj = data.session || null;
+          }
+        }
+
+        // If Better Auth cookie session wasn't returned, validate stored Bearer token via /api/auth/profile
+        if (!sessionUser && getStoredToken()) {
+          try {
+            const profRes = await fetchWithTimeout(
+              buildAuthUrl('/api/auth/profile'),
+              {
+                method: 'GET',
+                credentials: 'include',
+                headers: authHeaders()
+              },
+              6000
+            );
+            if (profRes.ok) {
+              const profData = await parseJsonSafe<any>(profRes);
+              if (profData?.user) {
+                const resolved: BetterAuthResponse = {
+                  user: profData.user as UserType,
+                  session: {
+                    token: getStoredToken() || '',
+                    expiresAt: '',
+                    provider: profData.user.authProvider || 'firebase-google'
+                  }
+                };
+                sessionMemoryCache = { data: resolved, expiresAt: Date.now() + SESSION_CACHE_TTL_MS };
+                return resolved;
+              }
+            } else if (profRes.status === 401 || profRes.status === 403) {
+              setStoredToken(null);
+            }
+          } catch {}
+        }
+
+        if (!sessionUser) {
+          // Static Firebase Hosting mode fallback: hydrate directly from active Firebase Auth user
+          const fbUser = await waitForFirebaseAuthUser(450);
+          if (fbUser?.email) {
+            const fallbackUser = buildUserFromFirebase(fbUser);
+            const idToken = await fbUser.getIdToken().catch(() => '');
+            const resolved: BetterAuthResponse = {
+              user: fallbackUser,
+              session: {
+                token: idToken,
+                expiresAt: '',
+                provider: 'firebase-google'
+              }
+            };
+            sessionMemoryCache = { data: resolved, expiresAt: Date.now() + SESSION_CACHE_TTL_MS };
+            return resolved;
+          }
+          const emptyRes: BetterAuthResponse = { user: null, session: null };
+          sessionMemoryCache = { data: emptyRes, expiresAt: Date.now() + SESSION_CACHE_TTL_MS };
+          return emptyRes;
+        }
+
+        // Enrich Better Auth user with stored addresses & profile details
+        let fullUser: UserType = sessionUser;
+        try {
+          const profRes = await fetchWithTimeout(
+            buildAuthUrl('/api/auth/profile'),
+            {
+              method: 'GET',
+              credentials: 'include',
+              headers: authHeaders()
+            },
+            6000
+          );
           if (profRes.ok) {
             const profData = await parseJsonSafe<any>(profRes);
-            if (profData?.user) {
-              return {
-                user: profData.user as UserType,
-                session: {
-                  token: getStoredToken() || '',
-                  expiresAt: '',
-                  provider: profData.user.authProvider || 'firebase-google'
-                }
-              };
-            }
-          } else if (profRes.status === 401 || profRes.status === 403) {
-            setStoredToken(null);
+            if (profData?.user) fullUser = { ...sessionUser, ...profData.user };
           }
         } catch {}
-      }
 
-      if (!sessionUser) {
-        // Static Firebase Hosting mode fallback: hydrate directly from active Firebase Auth user
-        const fbUser = await waitForFirebaseAuthUser();
+        const resolved: BetterAuthResponse = {
+          user: fullUser,
+          session: sessionObj
+        };
+        sessionMemoryCache = { data: resolved, expiresAt: Date.now() + SESSION_CACHE_TTL_MS };
+        return resolved;
+      } catch {
+        const fbUser = await waitForFirebaseAuthUser(450).catch(() => null);
         if (fbUser?.email) {
-          const fallbackUser = buildUserFromFirebase(fbUser);
-          const idToken = await fbUser.getIdToken().catch(() => '');
           return {
-            user: fallbackUser,
-            session: {
-              token: idToken,
-              expiresAt: '',
-              provider: 'firebase-google'
-            }
+            user: buildUserFromFirebase(fbUser),
+            session: { token: '', expiresAt: '', provider: 'firebase-google' }
           };
         }
         return { user: null, session: null };
+      } finally {
+        inFlightSessionPromise = null;
       }
+    })();
 
-      // Enrich Better Auth user with stored addresses & profile details
-      let fullUser: UserType = sessionUser;
-      try {
-        const profRes = await fetch(buildAuthUrl('/api/auth/profile'), {
-          method: 'GET',
-          credentials: 'include',
-          headers: authHeaders()
-        });
-        if (profRes.ok) {
-          const profData = await parseJsonSafe<any>(profRes);
-          if (profData?.user) fullUser = { ...sessionUser, ...profData.user };
-        }
-      } catch {}
-
-      return {
-        user: fullUser,
-        session: sessionObj
-      };
-    } catch {
-      const fbUser = await waitForFirebaseAuthUser().catch(() => null);
-      if (fbUser?.email) {
-        return {
-          user: buildUserFromFirebase(fbUser),
-          session: { token: '', expiresAt: '', provider: 'firebase-google' }
-        };
-      }
-      return { user: null, session: null };
-    }
+    inFlightSessionPromise = promise;
+    return promise;
   },
 
   async signUpEmail(payload: {

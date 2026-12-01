@@ -771,7 +771,7 @@ export const MobileProfileScreen: React.FC<MobileProfileScreenProps> = ({
                   {t('Merchant Partnership', 'মার্চেন্ট পার্টনারশিপ')}
                 </span>
                 <h4 className="text-base font-black tracking-tight">
-                  {t('Start Selling on Digital Shop!', 'ডিজিটাল শপে পণ্য বিক্রি শুরু করুন!')}
+                  {t('Start Selling on Zentro!', 'Zentro-এ পণ্য বিক্রি শুরু করুন!')}
                 </h4>
                 <p className="text-xs text-orange-100 mt-1 leading-relaxed">
                   {t('Open your own brand & shop to reach customers across Bangladesh.', 'আপনার নিজস্ব ব্র্যান্ড ও দোকান খুলে সারা বাংলাদেশে পণ্য পৌঁছে দিন।')}

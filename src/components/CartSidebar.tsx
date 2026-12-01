@@ -293,7 +293,7 @@ export const CartSidebar: React.FC<CartSidebarProps> = ({
                         </button>
                         
                         <p className="text-center text-[8px] uppercase tracking-widest font-bold text-gray-300 font-mono leading-normal">
-                          {t('Secure checkout powered by Digital Shop Network', 'নিরাপদ চেকআউট সিস্টেম দ্বারা সুরক্ষিত')}
+                          {t('Secure checkout powered by Zentro Network', 'নিরাপদ চেকআউট সিস্টেম দ্বারা সুরক্ষিত')}
                         </p>
                       </div>
                     </div>

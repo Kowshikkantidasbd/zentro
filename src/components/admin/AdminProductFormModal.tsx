@@ -57,7 +57,7 @@ export const AdminProductFormModal: React.FC<AdminProductFormModalProps> = ({
   // Basic Info
   const [name, setName] = useState(product?.name || '');
   const [category, setCategory] = useState(product?.category || 'Fashions');
-  const [brand, setBrand] = useState(product?.brand || 'Digital Shop Originals');
+  const [brand, setBrand] = useState(product?.brand || 'Zentro Originals');
   const [price, setPrice] = useState(product?.price ? String(product?.price) : '');
   const [originalPrice, setOriginalPrice] = useState(product?.originalPrice ? String(product?.originalPrice) : '');
   const [stock, setStock] = useState(product?.stock !== undefined ? String(product?.stock) : '50');
@@ -308,7 +308,7 @@ export const AdminProductFormModal: React.FC<AdminProductFormModalProps> = ({
                 <label className="block text-xs font-bold text-gray-300 uppercase mb-1">{t('Brand Name', 'ব্র্যান্ডের নাম')}</label>
                 <input
                   type="text"
-                  placeholder={t('e.g. Digital Shop Originals', 'যেমন: Digital Shop Originals')}
+                  placeholder={t('e.g. Zentro Originals', 'যেমন: Zentro Originals')}
                   value={brand}
                   onChange={(e) => setBrand(e.target.value)}
                   className="w-full bg-white/5 border border-white/10 rounded-xl h-11 px-4 text-xs text-white focus:outline-none focus:border-brand-orange"

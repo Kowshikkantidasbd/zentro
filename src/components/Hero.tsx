@@ -6,7 +6,7 @@ import {
   Home, Tv, Activity, Apple, Car, Grid
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { configApi } from '../services/api';
+import { useSiteConfig } from '../hooks/useSiteConfig';
 import { DEFAULT_SITE_CONFIG } from '../constants/siteConfig';
 import { useLanguage } from '../contexts/LanguageContext';
 
@@ -18,59 +18,28 @@ interface HeroProps {
 export const Hero: React.FC<HeroProps> = ({ onCategorySelect, selectedCategory }) => {
   const navigate = useNavigate();
   const { isBangla, t } = useLanguage();
+  const { siteConfig } = useSiteConfig();
   const [activeFeature, setActiveFeature] = useState<null | { label: string, desc: string, icon: any, details: string }>(null);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
-  const [dynamicBanners, setDynamicBanners] = useState<any[]>([]);
-  const [freeShippingThreshold, setFreeShippingThreshold] = useState<number>(DEFAULT_SITE_CONFIG.freeShippingThreshold);
   const [isDepartmentDrawerOpen, setIsDepartmentDrawerOpen] = useState(false);
-  
+
   // Touch swipe support for mobile/tablet
   const touchStartXRef = useRef<number | null>(null);
 
-  useEffect(() => {
-    const cleanBanners = (list: any[]) =>
-      list.map((b, idx) => ({
-        ...b,
-        image:
-          !b?.image || String(b.image).includes('photo-1441986300917-64674bd600d8')
-            ? idx === 0
-              ? 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=85&w=1200'
-              : 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=85&w=1200'
-            : b.image,
-      }));
-
-    try {
-      const cachedBanners = localStorage.getItem('elora-cached-banners');
-      if (cachedBanners) {
-        const parsed = JSON.parse(cachedBanners);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setDynamicBanners(cleanBanners(parsed));
-        }
-      }
-    } catch {}
-
-    const fetchBanners = async () => {
-      try {
-        const config = await configApi.getConfig();
-        if (config) {
-          if (Array.isArray(config.banners) && config.banners.length > 0) {
-            const sanitized = cleanBanners(config.banners);
-            setDynamicBanners(sanitized);
-            try {
-              localStorage.setItem('elora-cached-banners', JSON.stringify(sanitized));
-            } catch {}
-          }
-          if (config.freeShippingThreshold) {
-            setFreeShippingThreshold(Number(config.freeShippingThreshold));
-          }
-        }
-      } catch (err) {
-        console.error('Error fetching dynamic banners:', err);
-      }
-    };
-    fetchBanners();
-  }, []);
+  const freeShippingThreshold = Number(siteConfig?.freeShippingThreshold) || DEFAULT_SITE_CONFIG.freeShippingThreshold;
+  const dynamicBanners = React.useMemo(() => {
+    if (!Array.isArray(siteConfig?.banners) || siteConfig.banners.length === 0) return [];
+    return siteConfig.banners.map((b: any, idx: number) => ({
+      ...b,
+      image:
+        !b?.image || String(b.image).includes('photo-1441986300917-64674bd600d8')
+          ? idx === 0
+            ? 'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&q=85&w=1200'
+            : 'https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=85&w=1200'
+          : b.image,
+    }));
+  }, [siteConfig?.banners]);
 
   const defaultSlides = isBangla ? [
     {
@@ -210,7 +179,7 @@ export const Hero: React.FC<HeroProps> = ({ onCategorySelect, selectedCategory }
       desc: t('100% Authentic Products', '১০০% আসল পণ্য'), 
       icon: <Banknote size={22} className="text-brand-orange" />,
       details: t(
-        'Every item on Digital Shop T.M is verified by our quality assurance team. We guarantee authentic products directly sourced from verified manufacturers.',
+        'Every item on Zentro is verified by our quality assurance team. We guarantee authentic products directly sourced from verified manufacturers.',
         'আমাদের প্রতিটি পণ্য কোয়ালিটি টিম দ্বারা যাচাইকৃত। সরাসরি অনুমোদিত সরবরাহকারীর কাছ থেকে সংগৃহীত শতভাগ আসল পণ্যের নিশ্চয়তা।'
       )
     },
@@ -527,12 +496,11 @@ export const Hero: React.FC<HeroProps> = ({ onCategorySelect, selectedCategory }
         {/* 3. FEATURES TRUST VALUE BAR (Positioned directly below Departments/Banner) */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 md:gap-4 pt-1">
            {features.map((fea, i) => (
-             <motion.button 
-               key={i} 
-               whileHover={{ y: -2 }}
-               whileTap={{ scale: 0.98 }}
+             <button 
+               key={i}
+               type="button"
                onClick={() => setActiveFeature(fea)}
-               className="bg-white p-2.5 sm:p-3.5 md:p-4 rounded-xl sm:rounded-2xl shadow-xs border border-gray-200/80 flex items-center gap-2 sm:gap-3 hover:border-brand-orange/40 hover:shadow-sm transition-all text-left min-w-0 cursor-pointer group"
+               className="bg-white p-2.5 sm:p-3.5 md:p-4 rounded-xl sm:rounded-2xl shadow-xs border border-gray-200/80 flex items-center gap-2 sm:gap-3 hover:border-brand-orange/40 hover:shadow-sm hover:-translate-y-0.5 active:scale-[0.98] transition-all text-left min-w-0 cursor-pointer group"
              >
                <div className="shrink-0 w-8 h-8 xs:w-9 xs:h-9 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-gray-50 group-hover:bg-orange-50 flex items-center justify-center transition-colors">
                  {fea.icon}
@@ -541,7 +509,7 @@ export const Hero: React.FC<HeroProps> = ({ onCategorySelect, selectedCategory }
                   <p className="text-[11px] xs:text-xs font-bold text-gray-900 font-display leading-snug line-clamp-2">{fea.label}</p>
                   <p className="text-[9.5px] sm:text-[10px] text-gray-400 font-mono truncate mt-0.5">{fea.desc}</p>
                </div>
-             </motion.button>
+             </button>
            ))}
         </div>
 

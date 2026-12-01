@@ -76,7 +76,8 @@ const matchesFlag = (p: Product, flag: string): boolean => {
       return Boolean(
         p.seller?.name?.toLowerCase().includes('official') ||
           p.seller?.name?.toLowerCase().includes('mall') ||
-          p.brand?.toLowerCase() === 'elora' ||
+          p.brand?.toLowerCase() === 'zentro' ||
+          p.brand?.toLowerCase().includes('zentro') ||
           p.tags?.includes('official') ||
           p.badges?.some((b) => b.toLowerCase().includes('mall') || b.toLowerCase().includes('official'))
       );

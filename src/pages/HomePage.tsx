@@ -150,25 +150,18 @@ export const HomePage: React.FC<HomePageProps> = ({
     );
   }, [products]);
 
-  // Track impressions for sponsored products viewed on storefront
+  // Track impressions for sponsored products viewed on storefront (admin analytics only, no localStorage thrash)
   const trackedImpressionsRef = useRef<Set<string>>(new Set());
   useEffect(() => {
-    if (sponsoredProducts.length > 0 && onUpdateProduct) {
-      sponsoredProducts.forEach((p) => {
-        if (!trackedImpressionsRef.current.has(p.id)) {
-          trackedImpressionsRef.current.add(p.id);
-          const nextImpressions = (p.adImpressions || 0) + 1;
-          onUpdateProduct({
-            ...p,
-            adImpressions: nextImpressions
-          });
-          if (user?.role === 'admin') {
-            adminApi.updateProduct(p.id, { adImpressions: nextImpressions }).catch(() => {});
-          }
-        }
-      });
-    }
-  }, [sponsoredProducts, onUpdateProduct, user?.role]);
+    if (user?.role !== 'admin' || sponsoredProducts.length === 0) return;
+    sponsoredProducts.forEach((p) => {
+      if (!trackedImpressionsRef.current.has(p.id)) {
+        trackedImpressionsRef.current.add(p.id);
+        const nextImpressions = (p.adImpressions || 0) + 1;
+        adminApi.updateProduct(p.id, { adImpressions: nextImpressions }).catch(() => {});
+      }
+    });
+  }, [sponsoredProducts, user?.role]);
 
   const flashSaleProducts = useMemo(() => {
     const activeProducts = products.filter(p => !p.isDeleted && (!p.status || p.status === 'approved'));
@@ -411,14 +404,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                 </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2.5 sm:gap-4 items-stretch">
-                  {displayedProducts.map((product, idx) => (
-                    <motion.div 
-                      key={product.id} 
-                      initial={{ opacity: 0, y: 14 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: Math.min(idx * 0.025, 0.35), duration: 0.3 }}
-                      className="h-full"
-                    >
+                  {displayedProducts.map((product) => (
+                    <div key={product.id} className="h-full">
                       <ProductCard 
                         product={product} 
                         onAddToCart={addToCart}
@@ -429,7 +416,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                         isCompared={comparedProducts.some((p) => p.id === product.id)}
                         onCompareToggle={handleCompareToggle}
                       />
-                    </motion.div>
+                    </div>
                   ))}
                 </div>
               )}

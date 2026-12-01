@@ -1978,7 +1978,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
           <div className="bg-gradient-to-r from-orange-50/60 to-amber-50/40 p-6 rounded-2xl border border-orange-200/60 flex flex-col sm:flex-row items-center justify-between gap-6">
             <div className="space-y-1.5 text-center sm:text-left">
               <h4 className="text-base font-black text-gray-900">
-                {t(`Launch Your Online Store on ${siteConfig?.siteName || 'Digital Shop T.M'}`, `${siteConfig?.siteName || 'Digital Shop T.M'}-এ আপনার অনলাইন দোকান চালু করুন`)}
+                {t(`Launch Your Online Store on ${siteConfig?.siteName || 'Zentro'}`, `${siteConfig?.siteName || 'Zentro'}-এ আপনার অনলাইন দোকান চালু করুন`)}
               </h4>
               <p className="text-xs text-gray-600 max-w-xl leading-relaxed">
                 {t(
@@ -4367,11 +4367,11 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
               className="flex items-center gap-2 text-left cursor-pointer group shrink min-w-0"
             >
               <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-[#EA580C] via-brand-orange to-[#FBBF24] flex items-center justify-center text-white font-black text-base shadow-sm group-hover:scale-105 transition-transform shrink-0">
-                {siteConfig?.siteName?.charAt(0) || 'D'}
+                {siteConfig?.siteName?.charAt(0) || 'Z'}
               </div>
               <div className="hidden sm:block min-w-0">
                 <span className="font-black text-sm sm:text-base text-gray-900 group-hover:text-brand-orange transition-colors truncate block">
-                  {siteConfig?.siteName || 'Digital Shop T.M'}
+                  {siteConfig?.siteName || 'Zentro'}
                 </span>
                 <span className="text-[9px] uppercase tracking-wider font-extrabold text-brand-orange font-mono block">
                   {t('Profile & Dashboard', 'প্রোফাইল ও ড্যাশবোর্ড')}
@@ -5286,7 +5286,7 @@ export const ProfilePage: React.FC<ProfilePageProps> = ({
         )}
       </AnimatePresence>
 
-      {/* Digital Shop Seller Product Upload Modal */}
+      {/* Zentro Seller Product Upload Modal */}
       <AnimatePresence>
         {showAddModal && (
           <div className="fixed inset-0 z-[700] flex items-center justify-center p-0 md:p-4">

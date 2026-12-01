@@ -99,7 +99,14 @@ async function testConnection() {
 }
 
 if (typeof window !== 'undefined') {
-  testConnection();
+  const scheduleCheck = () => {
+    void testConnection();
+  };
+  if ('requestIdleCallback' in window) {
+    (window as any).requestIdleCallback(scheduleCheck, { timeout: 2500 });
+  } else {
+    setTimeout(scheduleCheck, 1500);
+  }
 }
 
 const VALID_ID_PATTERN = /^[a-zA-Z0-9_\-]+$/;

@@ -14,7 +14,7 @@ import { BackgroundLayer, ThemeConfig } from './components/BackgroundLayer';
 import { PRODUCTS, CATEGORIES } from './constants';
 import { Product, CartItem, Order, Notification, Review, User as UserType } from './types';
 import { ShoppingCart, Store, MessageCircle, User, Sparkles, Box, Layers, Droplets, Moon, Sun, RotateCcw, Palette, Heart, CloudLightning } from 'lucide-react';
-import { authApi, cartApi, orderApi, productApi, adminApi, configApi } from './services/api';
+import { authApi, bootstrapApi, cartApi, orderApi, productApi, adminApi, configApi } from './services/api';
 import { useToast } from './components/Toast';
 import { RootLayout } from './app/layout';
 import { authClient } from './lib/auth-client';
@@ -101,24 +101,6 @@ function PageFallback() {
     const { showToast } = useToast();
     const { t } = useLanguage();
     const [isSyncing, setIsSyncing] = useState(false);
-    const [isRouteLoading, setIsRouteLoading] = useState(false);
-    const prevRouteRef = useRef<string | null>(null);
-
-    useEffect(() => {
-      const routeKey = location.pathname.startsWith('/product/')
-        ? 'product-route'
-        : `${location.pathname}${location.search}`;
-      if (prevRouteRef.current === null) {
-        prevRouteRef.current = routeKey;
-        return;
-      }
-      if (prevRouteRef.current === routeKey) return;
-      prevRouteRef.current = routeKey;
-
-      setIsRouteLoading(true);
-      const timer = setTimeout(() => setIsRouteLoading(false), 320);
-      return () => clearTimeout(timer);
-    }, [location.pathname, location.search]);
     const [selectedCategory, setSelectedCategory] = useState('All');
     const [products, setProducts] = useState<Product[]>(() => {
       try {
@@ -202,6 +184,7 @@ function PageFallback() {
     });
 
     useEffect(() => {
+      let isMounted = true;
       const applyConfig = (config: any) => {
         if (!config) return;
         try {
@@ -212,27 +195,58 @@ function PageFallback() {
         }
       };
 
-      const fetchConfig = async () => {
+      const mergeAndSetProducts = (fetched: Product[]) => {
+        if (!isMounted || !fetched || fetched.length === 0) return;
+        const fetchedIds = new Set(fetched.map((p) => String(p.id)));
+        const fallbackNewCatItems = PRODUCTS.filter(
+          (p) =>
+            (!p.status || p.status === 'approved') &&
+            !fetchedIds.has(String(p.id))
+        );
+        const merged = [...fetched, ...fallbackNewCatItems];
+        setProducts(merged);
         try {
-          const config = await configApi.getConfig();
-          applyConfig(config);
-        } catch (e) {
-          console.error('Error fetching global config in App:', e);
+          localStorage.setItem('elora-cached-products', JSON.stringify(merged));
+        } catch {}
+      };
+
+      // Single-roundtrip storefront hydration (/api/bootstrap -> config + products + coupons + time)
+      const loadStorefront = async () => {
+        try {
+          const boot = await bootstrapApi.loadStorefront();
+          if (!isMounted) return;
+          if (boot?.config) applyConfig(boot.config);
+          if (boot?.products && boot.products.length > 0) {
+            mergeAndSetProducts(boot.products);
+            return;
+          }
+          // Fallback to individual endpoints only if /api/bootstrap was unavailable
+          const [cfg, prodRes] = await Promise.all([
+            configApi.getConfig().catch(() => null),
+            productApi.getApprovedProducts(200).catch(() => ({ products: [] as Product[] }))
+          ]);
+          if (cfg) applyConfig(cfg);
+          if (prodRes.products?.length) mergeAndSetProducts(prodRes.products);
+        } catch (err) {
+          console.warn('Storefront bootstrap notice:', err);
         }
       };
-      fetchConfig();
+      loadStorefront();
 
       const handleConfigUpdated = (e: Event) => {
         const custom = e as CustomEvent;
         if (custom.detail) {
           applyConfig(custom.detail);
         } else {
-          fetchConfig();
+          configApi.getConfig().then(applyConfig).catch(() => {});
         }
       };
 
       window.addEventListener('elora-config-updated', handleConfigUpdated);
-      return () => window.removeEventListener('elora-config-updated', handleConfigUpdated);
+      return () => {
+        isMounted = false;
+        window.removeEventListener('elora-config-updated', handleConfigUpdated);
+      };
     }, []);
 
     const handleUpdateUser = (updatedUser: UserType | null) => {
@@ -249,8 +263,9 @@ function PageFallback() {
           setIsSyncing(true);
           const isSuperAdmin = isSuperAdminEmail(sessionUser.email);
 
+          const needsProfileFetch = !Array.isArray(sessionUser.addresses) || !sessionUser.role;
           const [rawProfile, cartData, ordersData] = await Promise.all([
-            authApi.getProfile().catch(() => null) as Promise<any>,
+            needsProfileFetch ? (authApi.getProfile().catch(() => null) as Promise<any>) : Promise.resolve(null),
             cartApi.getCart().catch(() => []),
             orderApi.getOrders().catch(() => [])
           ]);
@@ -329,33 +344,7 @@ function PageFallback() {
       };
     }, []);
 
-    // Initial Products Fetch (Instant render from cached copy, background query for approved products)
-    useEffect(() => {
-      let isMounted = true;
-      const loadInitialProducts = async () => {
-        try {
-          const { products: fetched } = await productApi.getApprovedProducts(200);
-          if (isMounted && fetched && fetched.length > 0) {
-            const fetchedIds = new Set(fetched.map((p) => String(p.id)));
-            const fallbackNewCatItems = PRODUCTS.filter(
-              (p) =>
-                (!p.status || p.status === 'approved') &&
-                !fetchedIds.has(String(p.id))
-            );
-            const merged = [...fetched, ...fallbackNewCatItems];
-            setProducts(merged);
-            try {
-              localStorage.setItem('elora-cached-products', JSON.stringify(merged));
-            } catch {}
-          }
-        } catch (err) {
-          console.warn('Background products load notice:', err);
-        }
-      };
-
-      loadInitialProducts();
-      return () => { isMounted = false; };
-    }, []);
+    // Initial products & config are hydrated in a single roundtrip via bootstrapApi.loadStorefront() above.
 
     // Cart Sync Effect
     useEffect(() => {
@@ -375,13 +364,17 @@ function PageFallback() {
       return () => clearTimeout(syncTimeout);
     }, [cart, user?.id, isAppLoading]);
 
-    // Live Cart Re-validation against latest products catalog (#58)
+    // Live Cart Re-validation against latest products catalog (#58) - O(1) Map lookup
     useEffect(() => {
       if (products.length === 0) return;
+      const productById = new Map<string, Product>();
+      for (const p of products) productById.set(String(p.id), p);
+
       setCart(prev => {
+        if (prev.length === 0) return prev;
         let changed = false;
         const updated = prev.map(item => {
-          const live = products.find(p => String(p.id) === String(item.id));
+          const live = productById.get(String(item.id));
           if (live) {
             const livePrice = Math.round(Number(live.price) || item.price);
             const liveStock = live.stock !== undefined ? Number(live.stock) : (item.stock ?? 50);
@@ -503,30 +496,25 @@ function PageFallback() {
 
     const handleAuth = (newUser: UserType) => {
       setUser(newUser);
-      
-      // Check for pending action after login
-      setTimeout(() => {
-        try {
-          const pendingRaw = localStorage.getItem('elora-pending-action');
-          if (pendingRaw) {
-            const pending = JSON.parse(pendingRaw);
-            // Execute pending action if within 30 minutes
-            if (Date.now() - pending.timestamp < 30 * 60 * 1000) {
-              if (pending.type === 'addToCart' || pending.type === 'buyNow') {
-                executePendingAction(pending, newUser);
-                localStorage.removeItem('elora-pending-action');
-                return; 
-              }
+      try {
+        const pendingRaw = localStorage.getItem('elora-pending-action');
+        if (pendingRaw) {
+          const pending = JSON.parse(pendingRaw);
+          if (Date.now() - pending.timestamp < 30 * 60 * 1000) {
+            if (pending.type === 'addToCart' || pending.type === 'buyNow') {
+              executePendingAction(pending, newUser);
+              localStorage.removeItem('elora-pending-action');
+              return;
             }
-            localStorage.removeItem('elora-pending-action');
           }
-        } catch (e) {
-          console.error('Error executing pending action:', e);
+          localStorage.removeItem('elora-pending-action');
         }
-        
-        navigate('/profile');
-        showToast(t(`Welcome back, ${newUser.name}!`, `স্বাগতম, ${newUser.name}!`), 'success');
-      }, 100);
+      } catch (e) {
+        console.error('Error executing pending action:', e);
+      }
+
+      navigate('/profile');
+      showToast(t(`Welcome back, ${newUser.name}!`, `স্বাগতম, ${newUser.name}!`), 'success');
     };
 
   const executePendingAction = (pending: any, currentUser: UserType) => {
@@ -716,10 +704,8 @@ function PageFallback() {
       localStorage.setItem('elora-pending-action', JSON.stringify(pendingAction));
       localStorage.setItem('elora-auth-mode', 'signup');
       showToast(t('Please sign up to continue shopping.', 'শপিং চালিয়ে যেতে অনুগ্রহ করে সাইন আপ করুন।'), 'info');
-      setSelectedProduct(null); // Close modal completely
-      setTimeout(() => {
-        navigate('/login');
-      }, 600);
+      setSelectedProduct(null);
+      navigate('/login');
       return;
     }
 
@@ -794,10 +780,8 @@ function PageFallback() {
       localStorage.setItem('elora-pending-action', JSON.stringify(pendingAction));
       localStorage.setItem('elora-auth-mode', 'signup');
       showToast(t('Please sign up to continue shopping.', 'শপিং চালিয়ে যেতে অনুগ্রহ করে সাইন আপ করুন।'), 'info');
-      setSelectedProduct(null); // Close modal completely
-      setTimeout(() => {
-        navigate('/login');
-      }, 600);
+      setSelectedProduct(null);
+      navigate('/login');
       return;
     }
 
@@ -967,34 +951,14 @@ function PageFallback() {
   }
 
   return (
-    <div className={`min-h-screen font-sans selection:bg-brand-navy selection:text-white transition-colors duration-500 ${currentTheme.text}`}>
+    <div className={`min-h-screen font-sans selection:bg-brand-navy selection:text-white transition-colors duration-300 ${currentTheme.text}`}>
       <BackgroundLayer theme={currentTheme} />
-      
-      {/* Cloud Sync Indicator */}
-      {isSyncing && (
-        <div className="fixed top-4 right-4 z-[1000] bg-brand-navy/90 text-white px-3 py-1.5 rounded-full flex items-center gap-2 text-[10px] font-bold border border-white/20 backdrop-blur-md shadow-lg animate-pulse">
-          <CloudLightning size={12} className="text-brand-orange shadow-[0_0_8px_rgba(248,86,6,0.5)]" />
-          <span>{t('CLOUD SYNC ACTIVE', 'ক্লাউড সিঙ্ক সক্রিয়')}</span>
-        </div>
-      )}
-      
+
       <ScrollToTop />
 
-      <AnimatePresence>
-        {isRouteLoading && <CircularLoader overlay />}
-      </AnimatePresence>
-
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={location.pathname.startsWith('/product/') ? 'product-route' : location.pathname}
-          initial={{ opacity: 0, y: 6 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -6 }}
-          transition={{ duration: 0.18, ease: "easeOut" }}
-          className="min-h-screen"
-        >
-          <Suspense fallback={<PageFallback />}>
-            <Routes location={location}>
+      <div className="min-h-screen">
+        <Suspense fallback={<PageFallback />}>
+          <Routes location={location}>
               <Route path="/" element={
                 <HomePage 
                   currentTheme={currentTheme}
@@ -1113,8 +1077,7 @@ function PageFallback() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </Suspense>
-        </motion.div>
-      </AnimatePresence>
+      </div>
       
       <Suspense fallback={null}>
         <ChatModal 

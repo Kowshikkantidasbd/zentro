@@ -39,10 +39,10 @@ export const ProductQA: React.FC<ProductQAProps> = ({ product, user }) => {
       date: t('3 days ago', '৩ দিন আগে'),
       answer: {
         text: t(
-          'Yes! All units sold at Digital Shop T.M are 100% genuine and verified directly with official distributor seal and 14-day replacement warranty.',
-          'হ্যাঁ! Digital Shop T.M-এ বিক্রি হওয়া প্রতিটি পণ্য ১০০% অরিজিনাল এবং ১৪ দিনের রিপ্লেসমেন্ট ওয়ারেন্টিযুক্ত।'
+          'Yes! All units sold at Zentro are 100% genuine and verified directly with official distributor seal and 14-day replacement warranty.',
+          'হ্যাঁ! Zentro-এ বিক্রি হওয়া প্রতিটি পণ্য ১০০% অরিজিনাল এবং ১৪ দিনের রিপ্লেসমেন্ট ওয়ারেন্টিযুক্ত।'
         ),
-        answeredBy: product.brand ? `${product.brand} ${t('Official Store', 'অফিসিয়াল স্টোর')}` : t('Digital Shop Verified Seller', 'ভেরিফায়েড সেলার'),
+        answeredBy: product.brand ? `${product.brand} ${t('Official Store', 'অফিসিয়াল স্টোর')}` : t('Zentro Verified Seller', 'ভেরিফায়েড সেলার'),
         isSeller: true,
         date: t('2 days ago', '২ দিন আগে'),
       },
@@ -163,7 +163,7 @@ export const ProductQA: React.FC<ProductQAProps> = ({ product, user }) => {
         date: created?.date || 'Just now',
         answer: created?.answer || {
           text: 'Thank you for your question! Our merchant specialist typically responds within 2-4 business hours.',
-          answeredBy: product.brand ? `${product.brand} Official Store` : 'Digital Shop Verified Seller',
+          answeredBy: product.brand ? `${product.brand} Official Store` : 'Zentro Verified Seller',
           isSeller: true,
           date: 'Just now'
         },

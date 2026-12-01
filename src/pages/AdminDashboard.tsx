@@ -284,7 +284,7 @@ export const AdminDashboard: React.FC = () => {
       {
         id: 'log-1',
         adminName: 'Super Admin',
-        adminEmail: 'admin@digitalshop.com',
+        adminEmail: 'admin@zentro.com.bd',
         action: 'Approve',
         targetType: 'Product',
         targetTitle: 'Premium Cotton Slim Fit Shirt',
@@ -294,7 +294,7 @@ export const AdminDashboard: React.FC = () => {
       {
         id: 'log-2',
         adminName: 'Super Administrator',
-        adminEmail: 'admin@digitalshop.com',
+        adminEmail: 'admin@zentro.com.bd',
         action: 'Status_Change',
         targetType: 'Order',
         targetTitle: 'Order #ORD-7721',
@@ -304,7 +304,7 @@ export const AdminDashboard: React.FC = () => {
       {
         id: 'log-3',
         adminName: 'Super Admin',
-        adminEmail: 'admin@digitalshop.com',
+        adminEmail: 'admin@zentro.com.bd',
         action: 'Suspend',
         targetType: 'Merchant',
         targetTitle: 'Urban Trends Boutique',
@@ -481,7 +481,7 @@ export const AdminDashboard: React.FC = () => {
       {
         id: 'super_admin_root',
         name: 'Super Administrator',
-        email: 'admin@digitalshop.com',
+        email: 'admin@zentro.com.bd',
         role: 'admin',
         adminRoleName: 'Super Admin',
         adminRoleId: 'super_admin',
@@ -1234,14 +1234,14 @@ export const AdminDashboard: React.FC = () => {
       description: '',
       stock: '50',
       status: 'approved',
-      brand: 'Digital Shop Originals'
+      brand: 'Zentro Originals'
     };
   });
 
   useEffect(() => {
-    document.title = t('Digital Shop T.M | Admin Panel', 'Digital Shop T.M | অ্যাডমিন প্যানেল');
+    document.title = t('Zentro | Admin Panel', 'Zentro | অ্যাডমিন প্যানেল');
     return () => {
-      document.title = t('Digital Shop T.M — Your Trusted Digital Marketplace', 'Digital Shop T.M — আপনার বিশ্বস্ত ডিজিটাল মার্কেটপ্লেস');
+      document.title = t('Zentro — Your Trusted Digital Marketplace', 'Zentro — আপনার বিশ্বস্ত ডিজিটাল মার্কেটপ্লেস');
     };
   }, [language]);
 
@@ -1327,16 +1327,16 @@ export const AdminDashboard: React.FC = () => {
         category: productForm.category || 'Fashions',
         image: productForm.image.trim(),
         gallery: [productForm.image.trim()],
-        description: productForm.description.trim() || t('Premium item available on Digital Shop T.M.', 'ডিজিটাল শপ টি.এম-এ প্রিমিয়াম পণ্য।'),
+        description: productForm.description.trim() || t('Premium item available on Zentro.', 'Zentro-এ প্রিমিয়াম পণ্য।'),
         stock: Number(productForm.stock) || 50,
-        brand: productForm.brand?.trim() || 'Digital Shop Originals',
+        brand: productForm.brand?.trim() || 'Zentro Originals',
         rating: 5,
         reviews: 0,
         soldCount: 0,
         status: initialStatus,
         createdAt: new Date().toISOString(),
         seller: {
-          name: 'Digital Shop Official Store',
+          name: 'Zentro Official Store',
           rating: 5.0,
           followers: '150k',
           chatResponse: '100%'
@@ -1370,7 +1370,7 @@ export const AdminDashboard: React.FC = () => {
         description: '',
         stock: '50',
         status: 'approved',
-        brand: 'Digital Shop Originals'
+        brand: 'Zentro Originals'
       });
       refreshView();
     } catch (err) {
@@ -1545,7 +1545,7 @@ export const AdminDashboard: React.FC = () => {
       setSelectedMerchantForDetails({
         id: `seller-${Date.now()}`,
         name: sellerName,
-        email: `${sellerName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'seller'}@merchant.elora.com`,
+        email: `${sellerName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'seller'}@merchant.zentro.com.bd`,
         role: 'user',
         status: 'active',
         joinedAt: '2026-01-15T00:00:00.000Z',
@@ -1556,7 +1556,7 @@ export const AdminDashboard: React.FC = () => {
           ordersCount: 420,
           revenue: 350000,
           status: 'active',
-          description: `Official verified merchant store for ${sellerName} on Digital Shop T.M.`
+          description: `Official verified merchant store for ${sellerName} on Zentro.`
         }
       });
     }
@@ -1572,7 +1572,7 @@ export const AdminDashboard: React.FC = () => {
       }
       const adminUser: User = {
         id: sessionUser?.id || `admin_${cleanEmail.replace(/[^a-zA-Z0-9]/g, '_')}`,
-        name: cleanEmail === 'abhimanyudey952@gmail.com' ? 'Abhimanyu Dey' : 'Digital Shop Admin',
+        name: cleanEmail === 'abhimanyudey952@gmail.com' ? 'Abhimanyu Dey' : 'Zentro Admin',
         email: cleanEmail,
         role: 'admin',
         adminRoleName: 'Super Admin',
@@ -2105,10 +2105,10 @@ export const AdminDashboard: React.FC = () => {
               >
                 <div className="flex items-center gap-2.5">
                   <div className="w-7 h-7 rounded-lg bg-orange-500/20 text-orange-400 flex items-center justify-center font-black text-xs group-hover:scale-105 transition-transform">
-                    DS
+                    Z
                   </div>
                   <div>
-                    <p className="text-xs font-bold text-white group-hover:text-brand-orange transition-colors">Digital Shop T.M Admin</p>
+                    <p className="text-xs font-bold text-white group-hover:text-brand-orange transition-colors">Zentro Admin</p>
                     <p className="text-[10px] font-mono text-gray-400">digitalshoptm.admin@gmail.com</p>
                   </div>
                 </div>
@@ -3310,13 +3310,13 @@ export const AdminDashboard: React.FC = () => {
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleViewSellerProfile(p.seller?.name || 'Digital Shop Official Store');
+                          handleViewSellerProfile(p.seller?.name || 'Zentro Official Store');
                         }}
                         className="text-brand-orange/90 hover:text-brand-orange hover:underline font-bold flex items-center gap-1.5 truncate cursor-pointer transition-colors"
                         title={t('Click to view full seller profile and performance', 'সেলার প্রোফাইল ও পারফরম্যান্স দেখতে ক্লিক করুন')}
                       >
                         <Store size={12} className="shrink-0" />
-                        <span className="truncate">{p.seller?.name || t('Digital Shop Official Store', 'ডিজিটাল শপ অফিসিয়াল স্টোর')}</span>
+                        <span className="truncate">{p.seller?.name || t('Zentro Official Store', 'Zentro অফিসিয়াল স্টোর')}</span>
                       </button>
 
                       <span className="text-[10px] text-gray-400 shrink-0 flex items-center gap-1 font-mono">
@@ -5831,7 +5831,7 @@ export const AdminDashboard: React.FC = () => {
                       {[
                         t('Thank you so much for your kind words and support! We look forward to serving you again.', 'আপনার সুন্দর মতামত ও সমর্থনের জন্য অসংখ্য ধন্যবাদ! ভবিষ্যতেও আপনাকে সেবা দেওয়ার আশা রাখি।'),
                         t('We sincerely apologize for any inconvenience caused. Our team will contact you shortly to make this right.', 'যেকোনো অসুবিধার জন্য আমরা আন্তরিকভাবে দুঃখিত। সমস্যাটি সমাধানের জন্য আমাদের টিম শীঘ্রই আপনার সাথে যোগাযোগ করবে।'),
-                        t('Thank you for choosing Digital Shop T.M! We are thrilled that you love the quality and service.', 'Digital Shop T.M বেছে নেওয়ার জন্য ধন্যবাদ! মান ও সেবা আপনার ভালো লেগেছে জেনে আমরা আনন্দিত।')
+                        t('Thank you for choosing Zentro! We are thrilled that you love the quality and service.', 'Zentro বেছে নেওয়ার জন্য ধন্যবাদ! মান ও সেবা আপনার ভালো লেগেছে জেনে আমরা আনন্দিত।')
                       ].map((tmpl, idx) => (
                         <button
                           key={idx}
@@ -9292,7 +9292,7 @@ export const AdminDashboard: React.FC = () => {
                 <ShieldCheck size={20} strokeWidth={2} className="text-white drop-shadow-sm" />
               </div>
               <div className="min-w-0 flex-1">
-                <h1 className="text-sm font-black uppercase tracking-tight text-white group-hover:text-brand-orange transition-colors">{t('Digital Shop T.M Admin', 'ডিজিটাল শপ T.M অ্যাডমিন')}</h1>
+                <h1 className="text-sm font-black uppercase tracking-tight text-white group-hover:text-brand-orange transition-colors">{t('Zentro Admin', 'Zentro অ্যাডমিন')}</h1>
                 <div className="flex items-center gap-1.5 mt-0.5">
                   <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider ${
                     isSuperAdmin 
@@ -9508,7 +9508,7 @@ export const AdminDashboard: React.FC = () => {
                 {activeView === 'trash' && t('Trash & Recovery', 'ট্র্যাশ ও পুনরুদ্ধার')}
               </h1>
               <p className="hidden sm:block text-[10px] text-zinc-400 font-mono truncate">
-                {t('Digital Shop T.M', 'ডিজিটাল শপ T.M')} • {isSuperAdmin ? t('Super Admin', 'সুপার অ্যাডমিন') : t('Site Admin', 'সাইট অ্যাডমিন')}
+                {t('Zentro', 'Zentro')} • {isSuperAdmin ? t('Super Admin', 'সুপার অ্যাডমিন') : t('Site Admin', 'সাইট অ্যাডমিন')}
               </p>
             </div>
           </div>
@@ -10255,7 +10255,7 @@ export const AdminDashboard: React.FC = () => {
                 status: payload.status || 'approved',
                 createdAt: new Date().toISOString(),
                 seller: {
-                  name: 'Digital Shop Official Store',
+                  name: 'Zentro Official Store',
                   rating: 5.0,
                   followers: '150k',
                   chatResponse: '100%'
@@ -10319,7 +10319,7 @@ export const AdminDashboard: React.FC = () => {
                 />
                 <div className="min-w-0 flex-1">
                   <p className="text-xs font-bold text-white truncate">{rejectingProduct.name}</p>
-                  <p className="text-[11px] text-gray-400">{t('Seller:', 'বিক্রেতা:')} <strong className="text-white">{rejectingProduct.seller?.name || t('Digital Shop Official Store', 'ডিজিটাল শপ অফিসিয়াল স্টোর')}</strong></p>
+                  <p className="text-[11px] text-gray-400">{t('Seller:', 'বিক্রেতা:')} <strong className="text-white">{rejectingProduct.seller?.name || t('Zentro Official Store', 'Zentro অফিসিয়াল স্টোর')}</strong></p>
                   <p className="text-[11px] text-brand-orange font-mono font-bold">৳{formatProductBDT(rejectingProduct.price)}</p>
                 </div>
               </div>
@@ -10496,7 +10496,7 @@ export const AdminDashboard: React.FC = () => {
                 <div className="space-y-4">
                   <div>
                     <span className="text-[10px] font-bold text-brand-orange uppercase tracking-wider">
-                      {inspectingProduct.brand || 'Digital Shop Originals'}
+                      {inspectingProduct.brand || 'Zentro Originals'}
                     </span>
                     <h4 className="text-lg font-black text-white uppercase tracking-tight leading-snug">
                       {inspectingProduct.name}
@@ -10511,13 +10511,13 @@ export const AdminDashboard: React.FC = () => {
                       </div>
                       <div>
                         <p className="text-[10px] text-gray-400 font-bold uppercase tracking-wider">{t('Merchant / Store', 'মার্চেন্ট / স্টোর')}</p>
-                        <p className="text-xs font-bold text-white">{inspectingProduct.seller?.name || t('Digital Shop Official Store', 'ডিজিটাল শপ অফিসিয়াল স্টোর')}</p>
+                        <p className="text-xs font-bold text-white">{inspectingProduct.seller?.name || t('Zentro Official Store', 'Zentro অফিসিয়াল স্টোর')}</p>
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => {
-                        const sName = inspectingProduct.seller?.name || 'Digital Shop Official Store';
+                        const sName = inspectingProduct.seller?.name || 'Zentro Official Store';
                         setInspectingProduct(null);
                         handleViewSellerProfile(sName);
                       }}

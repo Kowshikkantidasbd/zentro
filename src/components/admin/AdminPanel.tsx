@@ -110,7 +110,7 @@ export const AdminPanel: React.FC<AdminPanelProps> = ({
             <div className="w-8 h-8 bg-brand-orange rounded-lg flex items-center justify-center">
               <Shield size={18} className="text-white" />
             </div>
-            <span className="font-black tracking-tighter text-lg">DIGITAL SHOP T.M</span>
+            <span className="font-black tracking-tighter text-lg">ZENTRO</span>
           </div>
           <button 
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}

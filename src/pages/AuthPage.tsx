@@ -336,7 +336,7 @@ export const AuthPage: React.FC<{ onLogin: (user: UserType) => void; initialMode
           <div className="absolute inset-0 z-0">
             <img 
               src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&q=80&w=1200" 
-              alt="Digital Shop T.M Experience"
+              alt="Zentro Experience"
               loading="lazy"
               decoding="async"
               width="1200"
@@ -352,19 +352,19 @@ export const AuthPage: React.FC<{ onLogin: (user: UserType) => void; initialMode
           <div className="relative z-10">
             <div className="flex items-center gap-3 sm:gap-3.5 mb-6 md:mb-10">
               <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-tr from-[#EA580C] via-brand-orange to-[#FBBF24] flex items-center justify-center text-white shadow-xl shadow-orange-500/40 border border-white/25 shrink-0">
-                <span className="font-luxury font-black text-2xl tracking-tighter">D</span>
+                <span className="font-luxury font-black text-2xl tracking-tighter">Z</span>
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
                   <span className="font-black tracking-tight text-white font-luxury text-xl sm:text-2xl leading-none">
-                    Digital Shop T.M
+                    Zentro
                   </span>
                   <span className="text-[7.5px] sm:text-[8px] font-black uppercase tracking-wider bg-white/20 text-white px-1.5 py-0.5 rounded font-mono border border-white/20">
                     OFFICIAL
                   </span>
                 </div>
                 <span className="font-extrabold uppercase tracking-[0.2em] text-white/75 font-mono text-[8px] sm:text-[8.5px] mt-0.5">
-                  Digital Shop T.M
+                  Zentro Marketplace
                 </span>
               </div>
             </div>
@@ -376,7 +376,7 @@ export const AuthPage: React.FC<{ onLogin: (user: UserType) => void; initialMode
 
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight mb-3 sm:mb-4 leading-[1.15] text-white">
               {t('Welcome to', 'স্বাগতম')} <br />
-              <span className="text-amber-200">Digital Shop T.M</span>
+              <span className="text-amber-200">Zentro</span>
             </h2>
             <p className="text-xs sm:text-sm font-normal text-white/90 leading-relaxed max-w-[320px]">
               {t(
@@ -713,7 +713,7 @@ export const AuthPage: React.FC<{ onLogin: (user: UserType) => void; initialMode
                       <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                     ) : (
                       <>
-                        <span>{isLogin ? t('Login to Digital Shop T.M', 'Digital Shop T.M-এ লগইন করুন') : t('Create Account', 'অ্যাকাউন্ট তৈরি করুন')}</span>
+                        <span>{isLogin ? t('Login to Zentro', 'Zentro-এ লগইন করুন') : t('Create Account', 'অ্যাকাউন্ট তৈরি করুন')}</span>
                         <ChevronRight size={16} className="shrink-0" />
                       </>
                     )}
@@ -785,7 +785,7 @@ export const AuthPage: React.FC<{ onLogin: (user: UserType) => void; initialMode
 
       {/* Footer Branding Copyright */}
       <div className="text-[11px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2 text-center">
-        <span>© {new Date().getFullYear()} Digital Shop T.M</span>
+        <span>© {new Date().getFullYear()} Zentro</span>
         <span>•</span>
         <span>{t('100% Authentic Products Guaranteed', '১০০% আসল পণ্যের নিশ্চয়তা')}</span>
       </div>

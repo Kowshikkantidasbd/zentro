@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
 import { Product } from '../types';
 import { ShoppingBag, Star, Heart, Eye, Scale } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
@@ -16,11 +15,13 @@ interface ProductCardProps {
 }
 
 // Format number in Bangladeshi Taka without decimals and with thousands separators (e.g. 1,330)
+const BDT_FORMATTER = new Intl.NumberFormat('en-BD', {
+  maximumFractionDigits: 0,
+  minimumFractionDigits: 0,
+});
+
 export const formatBDT = (amount: number): string => {
-  return new Intl.NumberFormat('en-BD', {
-    maximumFractionDigits: 0,
-    minimumFractionDigits: 0,
-  }).format(Math.round(amount || 0));
+  return BDT_FORMATTER.format(Math.round(amount || 0));
 };
 
 const FALLBACK_IMAGE =
@@ -96,11 +97,9 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({
   };
 
   return (
-    <motion.article
+    <article
       onClick={() => onClick(product)}
-      whileHover={{ y: -4, transition: { duration: 0.2, ease: 'easeOut' } }}
-      whileTap={{ scale: 0.98 }}
-      className="bg-white rounded-[3px] border border-[#ededed] hover:border-orange-200/90 hover:shadow-lg transition-all duration-300 flex flex-col h-full font-sans group cursor-pointer relative overflow-hidden select-none"
+      className="bg-white rounded-[3px] border border-[#ededed] hover:border-orange-200/90 hover:shadow-lg hover:-translate-y-1 active:scale-[0.98] transition-all duration-200 flex flex-col h-full font-sans group cursor-pointer relative overflow-hidden select-none"
       id={`product-${product.id}`}
     >
       {/* 1. Square Product Image (Daraz Marketplace 1:1 ratio) */}
@@ -123,13 +122,10 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
-          className={`w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-108 ${
+          className={`w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-105 ${
             imageLoaded ? 'opacity-100' : 'opacity-0'
           }`}
         />
-
-        {/* Shimmer light sweep on image hover */}
-        <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none" />
 
         {/* Badges: Out of stock (grey overlay), Free delivery */}
         <div className="absolute top-2 left-2 flex flex-col items-start gap-1 z-10 pointer-events-none">
@@ -292,7 +288,7 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({
           )}
         </div>
       </div>
-    </motion.article>
+    </article>
   );
 };
 

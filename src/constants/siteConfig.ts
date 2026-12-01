@@ -63,6 +63,7 @@ export interface SiteConfig {
   showCategoryCircles: boolean;
   showSponsoredAds: boolean;
   showFlashSale: boolean;
+  flashSaleTargetDate?: string | null;
   showBudgetFinder: boolean;
   showJustForYou: boolean;
   showRecentlyViewed: boolean;
@@ -94,8 +95,8 @@ export interface SiteConfig {
 
 export const DEFAULT_SITE_CONFIG: SiteConfig = {
   // Brand & Identity
-  siteName: 'Digital Shop T.M',
-  siteTagline: 'Digital Shop T.M — Your Trusted Digital Marketplace',
+  siteName: 'Zentro',
+  siteTagline: 'Zentro — Your Trusted Digital Marketplace',
   siteLogo: '',
   currencySymbol: '৳',
   currencyCode: 'BDT',
@@ -103,7 +104,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   // Contact & Support (#70)
   hotlinePhone: '+880 9612-880000',
   whatsappNumber: '+880 1885-195658',
-  supportEmail: 'support@digitalshop.com.bd',
+  supportEmail: 'support@zentro.com.bd',
   officeAddress: 'Suite 6B, Navana Tower, 45 Gulshan Avenue, Gulshan 1, Dhaka-1212, Bangladesh',
   operatingHours: 'Daily 9:00 AM - 11:00 PM (BST)',
 
@@ -155,7 +156,7 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   allowNewRegistrations: true,
 
   // Policy & Content CMS
-  aboutUsText: 'Digital Shop T.M হলো বাংলাদেশের বিশ্বস্ত অনলাইন মার্কেটপ্লেস। আমরা জেনুইন ব্র্যান্ডের প্রোডাক্ট, গ্যাজেটস এবং কোয়ালিটি লাইফস্টাইল সামগ্রী সরাসরি অনুমোদিত ডিস্ট্রিবিউটর ও বিশ্বস্ত মার্চেন্টদের কাছ থেকে দ্রুত ডেলিভারি নিশ্চিত করি।',
+  aboutUsText: 'Zentro হলো বাংলাদেশের বিশ্বস্ত অনলাইন মার্কেটপ্লেস। আমরা জেনুইন ব্র্যান্ডের প্রোডাক্ট, গ্যাজেটস এবং কোয়ালিটি লাইফস্টাইল সামগ্রী সরাসরি অনুমোদিত ডিস্ট্রিবিউটর ও বিশ্বস্ত মার্চেন্টদের কাছ থেকে দ্রুত ডেলিভারি নিশ্চিত করি।',
   shippingPolicy: 'অর্ডার কনফার্ম করার ২৪ ঘণ্টার মধ্যে প্যাকেজিং করে কুরিয়ারে হস্তান্তর করা হয়। ঢাকার মধ্যে ১-২ দিন এবং সারা বাংলাদেশের যেকোনো প্রান্তে ২-৪ দিনের মধ্যে হোম ডেলিভারি পৌঁছে দেওয়া হয়।',
   refundPolicy: 'পণ্য গ্রহণের পর কোনো ত্রুটি বা অমিল পরিলক্ষিত হলে ৭ দিনের মধ্যে কোনো ঝামেলা ছাড়াই সম্পূর্ণ মানি-ব্যাক গ্যারান্টি অথবা ফ্রি রিপ্লেসমেন্ট সুবিধা পাবেন।',
   refundGuaranteeDays: 7,
@@ -229,6 +230,44 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
 
 const STORAGE_KEY = 'elora-site-config';
 
+const LEGACY_SITE_NAMES = new Set([
+  'ELORA',
+  'Elora',
+  'Luxury Shopping Mall',
+  'L.S.M',
+  'Digital Shop T.M',
+  'Digital Shop'
+]);
+
+export const normalizeBrandConfig = <T extends Partial<SiteConfig>>(cfg: T): T => {
+  const next = { ...cfg };
+  if (!next.siteName || LEGACY_SITE_NAMES.has(String(next.siteName).trim())) {
+    next.siteName = DEFAULT_SITE_CONFIG.siteName;
+  }
+  if (
+    !next.siteTagline ||
+    /L\.S\.M|Elora|Shopping Mall|Digital Shop/i.test(String(next.siteTagline))
+  ) {
+    next.siteTagline = DEFAULT_SITE_CONFIG.siteTagline;
+  }
+  if (
+    !next.aboutUsText ||
+    /Luxury Shopping Mall|L\.S\.M|Digital Shop/i.test(String(next.aboutUsText))
+  ) {
+    next.aboutUsText = DEFAULT_SITE_CONFIG.aboutUsText;
+  }
+  if (
+    next.supportEmail &&
+    /digitalshop/i.test(String(next.supportEmail))
+  ) {
+    next.supportEmail = DEFAULT_SITE_CONFIG.supportEmail;
+  }
+  if (!next.deliveryDaysSubDhaka) {
+    next.deliveryDaysSubDhaka = DEFAULT_SITE_CONFIG.deliveryDaysSubDhaka;
+  }
+  return next;
+};
+
 /**
  * Retrieves current site configuration with instant fallback to defaults.
  */
@@ -236,20 +275,7 @@ export const getLocalSiteConfig = (): SiteConfig => {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw);
-      // Auto-migrate old default brand names (ELORA, Luxury Shopping Mall, L.S.M) to Digital Shop T.M
-      if (!parsed.siteName || parsed.siteName === 'ELORA' || parsed.siteName === 'Luxury Shopping Mall' || parsed.siteName === 'L.S.M') {
-        parsed.siteName = 'Digital Shop T.M';
-      }
-      if (!parsed.siteTagline || parsed.siteTagline.includes('L.S.M') || parsed.siteTagline.includes('Elora') || parsed.siteTagline.includes('Shopping Mall')) {
-        parsed.siteTagline = 'Digital Shop T.M — Your Trusted Digital Marketplace';
-      }
-      if (!parsed.aboutUsText || parsed.aboutUsText.includes('Luxury Shopping Mall') || parsed.aboutUsText.includes('L.S.M')) {
-        parsed.aboutUsText = DEFAULT_SITE_CONFIG.aboutUsText;
-      }
-      if (!parsed.deliveryDaysSubDhaka) {
-        parsed.deliveryDaysSubDhaka = '2 - 3 Days';
-      }
+      const parsed = normalizeBrandConfig(JSON.parse(raw));
       return { ...DEFAULT_SITE_CONFIG, ...parsed };
     }
   } catch (err) {
@@ -263,7 +289,7 @@ export const getLocalSiteConfig = (): SiteConfig => {
  */
 export const saveLocalSiteConfig = (config: Partial<SiteConfig>): SiteConfig => {
   const current = getLocalSiteConfig();
-  const merged = { ...current, ...config };
+  const merged = normalizeBrandConfig({ ...current, ...config }) as SiteConfig;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
     window.dispatchEvent(new CustomEvent('elora-config-updated', { detail: merged }));

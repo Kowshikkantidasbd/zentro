@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { User as UserType, Product } from '../types';
 import { PRODUCTS } from '../constants';
-import { configApi, couponApi } from '../services/api';
+import { couponApi } from '../services/api';
 import { useSiteConfig } from '../hooks/useSiteConfig';
 import { isSuperAdminEmail } from '../constants/adminConfig';
 import { authClient } from '../lib/auth-client';
@@ -64,8 +64,8 @@ export const Header: React.FC<HeaderProps> = ({
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  const [announcementText, setAnnouncementText] = useState('');
-  const [announcementActive, setAnnouncementActive] = useState(false);
+  const announcementText = siteConfig?.announcementText || '';
+  const announcementActive = Boolean(siteConfig?.announcementActive);
   const [isAnnouncementDismissed, setIsAnnouncementDismissed] = useState(false);
   const [appDownloadMsg, setAppDownloadMsg] = useState<string | null>(null);
   const [copiedLink, setCopiedLink] = useState(false);
@@ -133,20 +133,7 @@ export const Header: React.FC<HeaderProps> = ({
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  useEffect(() => {
-    const fetchConfig = async () => {
-      try {
-        const config = await configApi.getConfig();
-        if (config) {
-          setAnnouncementText(config.announcementText || '');
-          setAnnouncementActive(!!config.announcementActive);
-        }
-      } catch (err) {
-        console.error('Error fetching announcement:', err);
-      }
-    };
-    fetchConfig();
-  }, []);
+  // Announcement text & toggle are read directly from useSiteConfig() without extra fetches.
 
   // Reset sub-tab when main tab closes
   useEffect(() => {
@@ -269,7 +256,7 @@ export const Header: React.FC<HeaderProps> = ({
               className="text-brand-orange hover:text-orange-600 transition-colors font-extrabold flex items-center gap-1 cursor-pointer shrink-0"
             >
               <Sparkles size={11} className="text-brand-orange shrink-0" />
-              <span>{t('Digital Shop T.M Affiliate Program', 'অ্যাফিলিয়েট প্রোগ্রাম')}</span>
+              <span>{t('Zentro Affiliate Program', 'অ্যাফিলিয়েট প্রোগ্রাম')}</span>
             </button>
             <span className="text-gray-300 select-none shrink-0">|</span>
             <span className="text-gray-400 font-mono text-[9.5px] sm:text-[10px] shrink-0">{t('Official BDT Store', 'অফিশিয়াল স্টোর (৳)')}</span>
@@ -318,7 +305,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <button 
                       onClick={() => {
                         setAppDownloadMsg(t(
-                          'Apple iOS App: Open in Safari, tap the Share icon [↑], and tap "Add to Home Screen" to install Digital Shop T.M instantly!',
+                          'Apple iOS App: Open in Safari, tap the Share icon [↑], and tap "Add to Home Screen" to install Zentro instantly!',
                           'অ্যাপল আইওএস অ্যাপ: সাফারিতে খুলুন, শেয়ার আইকন [↑] ট্যাপ করে "Add to Home Screen" নির্বাচন করুন!'
                         ));
                       }}
@@ -419,7 +406,7 @@ export const Header: React.FC<HeaderProps> = ({
                     }}
                     className="w-full bg-brand-orange text-white py-4 rounded-2xl font-black uppercase text-xs tracking-widest hover:bg-brand-orange-light transition-all shadow-lg shadow-orange-500/20 cursor-pointer"
                   >
-                    {t('Start Selling on Digital Shop T.M', 'বিক্রি শুরু করুন')}
+                    {t('Start Selling on Zentro', 'বিক্রি শুরু করুন')}
                   </button>
                 </div>
               )}
@@ -429,7 +416,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="w-16 h-16 bg-amber-50 rounded-2xl flex items-center justify-center mb-5 text-amber-600">
                     <Sparkles size={32} />
                   </div>
-                  <h3 className="text-2xl font-black text-gray-900 mb-2 uppercase tracking-tight font-display">{t('Digital Shop T.M Affiliate Program', 'অ্যাফিলিয়েট প্রোগ্রাম')}</h3>
+                  <h3 className="text-2xl font-black text-gray-900 mb-2 uppercase tracking-tight font-display">{t('Zentro Affiliate Program', 'অ্যাফিলিয়েট প্রোগ্রাম')}</h3>
                   <p className="text-gray-500 text-sm mb-6">{t('Earn up to 12% commission by sharing products and lifestyle picks with your audience.', 'পণ্য শেয়ার করে সর্বোচ্চ ১২% পর্যন্ত কমিশন আয় করুন।')}</p>
                   
                   <div className="space-y-3 mb-8">
@@ -638,17 +625,17 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Brand Logo */}
           <button
             type="button"
-            aria-label={`Go to ${siteConfig?.siteName || 'Digital Shop T.M'} homepage`}
+            aria-label={`Go to ${siteConfig?.siteName || 'Zentro'} homepage`}
             className="shrink-0 cursor-pointer flex items-center gap-2 group select-none mr-auto md:mr-0 text-left bg-transparent border-0 p-0"
             onClick={() => navigate('/')}
             id="header-brand-logo"
           >
             <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl sm:rounded-2xl bg-gradient-to-tr from-[#EA580C] via-brand-orange to-[#FBBF24] flex items-center justify-center text-white shadow-md shadow-orange-500/20 group-hover:shadow-lg transition-shadow duration-200 overflow-hidden shrink-0">
               {siteConfig?.siteLogo ? (
-                <img src={siteConfig.siteLogo} alt={`${siteConfig?.siteName || 'Digital Shop T.M'} Brand Logo`} className="w-full h-full object-contain p-1" />
+                <img src={siteConfig.siteLogo} alt={`${siteConfig?.siteName || 'Zentro'} Brand Logo`} className="w-full h-full object-contain p-1" />
               ) : (
                 <span className="font-luxury font-black tracking-tighter text-lg md:text-xl">
-                  {siteConfig?.siteName?.charAt(0) || 'D'}
+                  {siteConfig?.siteName?.charAt(0) || 'Z'}
                 </span>
               )}
             </div>
@@ -656,14 +643,14 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="hidden lg:flex flex-col min-w-0">
               <div className="flex items-center gap-1.5 min-w-0">
                 <span className="font-black tracking-tight text-gray-900 font-luxury leading-none group-hover:text-brand-orange transition-colors duration-200 truncate max-w-[190px] lg:max-w-none text-lg xl:text-2xl">
-                  {siteConfig?.siteName || 'Digital Shop T.M'}
+                  {siteConfig?.siteName || 'Zentro'}
                 </span>
                 <span className="text-[8.5px] font-black uppercase tracking-wider bg-orange-100 text-brand-orange px-1.5 py-0.5 rounded font-mono shrink-0">
                   OFFICIAL
                 </span>
               </div>
               <span className="font-extrabold uppercase tracking-[0.16em] lg:tracking-[0.2em] text-gray-400 font-mono truncate max-w-[190px] lg:max-w-none text-[8px] -mt-0.5">
-                {siteConfig?.siteTagline || 'Digital Shop T.M — Your Trusted Digital Marketplace'}
+                {siteConfig?.siteTagline || 'Zentro — Your Trusted Digital Marketplace'}
               </span>
             </div>
           </button>
@@ -1037,7 +1024,7 @@ export const Header: React.FC<HeaderProps> = ({
               <Search size={16} className="text-gray-400 mr-2 shrink-0" />
               <input 
                 type="text" 
-                placeholder={t('Search products in Digital Shop T.M...', 'Digital Shop T.M-এ পণ্য খুঁজুন...')}
+                placeholder={t('Search products in Zentro...', 'Zentro-এ পণ্য খুঁজুন...')}
                 className="flex-1 min-w-0 w-full bg-transparent border-none outline-none text-xs font-medium text-gray-800 placeholder:text-gray-400"
                 value={searchValue}
                 onChange={(e) => setSearchValue(e.target.value)}
@@ -1083,10 +1070,10 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-gradient-to-r from-orange-50 to-amber-50/40">
                   <div className="flex items-center gap-2.5">
                     <div className="w-9 h-9 rounded-xl bg-brand-orange text-white flex items-center justify-center font-luxury font-black text-lg shadow-md shadow-orange-500/20">
-                      D
+                      {siteConfig?.siteName?.charAt(0) || 'Z'}
                     </div>
                     <div>
-                      <h3 className="font-luxury font-black text-lg text-gray-900 leading-tight">Digital Shop T.M</h3>
+                      <h3 className="font-luxury font-black text-lg text-gray-900 leading-tight">{siteConfig?.siteName || 'Zentro'}</h3>
                       <p className="text-[8px] font-bold uppercase tracking-widest text-gray-400 font-mono">Digital Marketplace</p>
                     </div>
                   </div>
@@ -1145,7 +1132,7 @@ export const Header: React.FC<HeaderProps> = ({
                 ) : (
                   <div className="p-4 bg-orange-50/70 border-b border-orange-100 flex items-center justify-between">
                     <div>
-                      <p className="text-xs font-black text-gray-900">{t('Welcome to Digital Shop T.M', 'Digital Shop T.M-এ স্বাগতম')}</p>
+                      <p className="text-xs font-black text-gray-900">{t('Welcome to Zentro', 'Zentro-এ স্বাগতম')}</p>
                       <p className="text-[10px] text-gray-500">{t('Sign in for member deals', 'মেম্বার ডিলের জন্য সাইন ইন করুন')}</p>
                     </div>
                     <button
@@ -1237,7 +1224,7 @@ export const Header: React.FC<HeaderProps> = ({
                     className="w-full text-left p-2.5 rounded-xl text-xs font-bold text-gray-800 hover:bg-orange-50 hover:text-brand-orange transition-all flex items-center gap-3"
                   >
                     <Sparkles size={16} className="text-purple-500" />
-                    <span>{t('Digital Shop T.M Affiliate Program', 'অ্যাফিলিয়েট প্রোগ্রাম')}</span>
+                    <span>{t('Zentro Affiliate Program', 'অ্যাফিলিয়েট প্রোগ্রাম')}</span>
                   </button>
 
                   <button
