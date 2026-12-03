@@ -6,7 +6,7 @@ import {
   Save, Check, AlertCircle, RefreshCw, Sparkles, Zap, Trash2, 
   Plus, Eye, ExternalLink, Sliders, ToggleLeft, ToggleRight,
   MessageCircle, Clock, ShieldAlert, CheckCircle2, ChevronRight,
-  Upload, Smartphone, Lock
+  Upload, Smartphone, Lock, Workflow
 } from 'lucide-react';
 import { 
   SiteConfig, 
@@ -19,6 +19,7 @@ import {
 } from '../../constants/siteConfig';
 import { configApi } from '../../services/api';
 import { useLanguage } from '../../contexts/LanguageContext';
+import { N8nAutomationPanel } from './N8nAutomationPanel';
 
 interface SiteMasterControlProps {
   onShowToast?: (msg: string, type: 'success' | 'error' | 'info') => void;
@@ -31,7 +32,7 @@ export const SiteMasterControl: React.FC<SiteMasterControlProps> = ({ onShowToas
   const [lastSavedConfig, setLastSavedConfig] = useState<SiteConfig>(() => getLocalSiteConfig());
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
   const [activeSubTab, setActiveSubTab] = useState<
-    'branding' | 'contact' | 'shipping' | 'sections' | 'banners' | 'announcement' | 'cms' | 'maintenance'
+    'branding' | 'contact' | 'shipping' | 'sections' | 'banners' | 'announcement' | 'cms' | 'maintenance' | 'automation'
   >('branding');
   
   const [isSaving, setIsSaving] = useState(false);
@@ -366,12 +367,12 @@ export const SiteMasterControl: React.FC<SiteMasterControlProps> = ({ onShowToas
         </div>
       </div>
 
-      {/* Responsive Settings Navigation Bar (All 8 Tabs Accessible & Never Truncated) */}
+      {/* Responsive Settings Navigation Bar (All 9 Tabs Accessible & Never Truncated) */}
       <div className="bg-[#14141c] border border-white/10 p-3 rounded-2xl sm:rounded-3xl shadow-xl space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-2 pb-1 border-b border-white/5">
           <div className="flex items-center gap-2">
             <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-white/50">
-              {t('Settings Modules (8 Available):', 'সেটিংস মডিউল (৮টি উপলব্ধ):')}
+              {t('Settings Modules (9 Available):', 'সেটিংস মডিউল (৯টি উপলব্ধ):')}
             </span>
             <span className="text-[10px] font-mono bg-brand-orange/20 text-brand-orange px-2 py-0.5 rounded-full font-bold">
               {t('All Accessible', 'সব সক্রিয়')}
@@ -392,6 +393,7 @@ export const SiteMasterControl: React.FC<SiteMasterControlProps> = ({ onShowToas
             { id: 'announcement', label: 'Top Notice Bar', bn: 'অ্যানাউন্সমেন্ট নোটিশ', icon: Megaphone },
             { id: 'cms', label: 'Policies & FAQs', bn: 'পলিসি ও এফএকিউ', icon: FileText },
             { id: 'maintenance', label: 'Maintenance Mode', bn: 'সিস্টেম মেইনটেন্যান্স', icon: ShieldAlert },
+            { id: 'automation', label: 'n8n Automation', bn: 'n8n অটোমেশন', icon: Workflow },
           ].map((tab, idx) => {
             const Icon = tab.icon;
             const isActive = activeSubTab === tab.id;
@@ -414,7 +416,7 @@ export const SiteMasterControl: React.FC<SiteMasterControlProps> = ({ onShowToas
                 <Icon size={15} className={isActive ? 'text-white' : 'text-white/50'} />
                 <span>{t(tab.label, tab.bn)}</span>
                 <span className={`text-[9px] px-1.5 py-0.5 rounded font-mono ${isActive ? 'bg-black/25 text-white font-bold' : 'bg-white/5 text-white/40'}`}>
-                  {idx + 1}/8
+                  {idx + 1}/9
                 </span>
                 {hasTabError && (
                   <span className="w-2.5 h-2.5 rounded-full bg-rose-500 ring-2 ring-[#14141c] absolute -top-1 -right-1 animate-ping" />
@@ -1787,6 +1789,11 @@ export const SiteMasterControl: React.FC<SiteMasterControlProps> = ({ onShowToas
         </div>
       )}
 
+      {/* TAB CONTENT: 9. n8n Workflow Automation */}
+      {activeSubTab === 'automation' && (
+        <N8nAutomationPanel onShowToast={onShowToast} />
+      )}
+
       {/* Persistent Bottom Floating Action Bar */}
       <div className="sticky bottom-6 z-40 bg-[#16161f]/95 backdrop-blur-xl border border-white/15 p-4 rounded-3xl shadow-2xl flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3 pl-2">
@@ -1796,7 +1803,7 @@ export const SiteMasterControl: React.FC<SiteMasterControlProps> = ({ onShowToas
               {hasUnsavedChanges ? t('Unsaved Changes Pending Review', 'অসংরক্ষিত পরিবর্তন পর্যালোচনার অপেক্ষায়') : t('Store Settings Synced with Live Storefront', 'স্টোর সেটিংস লাইভ স্টোরের সাথে যুক্ত')}
             </span>
             <span className="text-[10px] font-mono text-white/40 block">
-              {hasUnsavedChanges ? t('Press "Save & Deploy Live" to publish to customers', 'গ্রাহকদের জন্য প্রকাশ করতে "সংরক্ষণ ও লাইভ করুন" চাপুন') : t('All 8 modules operational', 'সব ৮টি মডিউল সচল রয়েছে')}
+              {hasUnsavedChanges ? t('Press "Save & Deploy Live" to publish to customers', 'গ্রাহকদের জন্য প্রকাশ করতে "সংরক্ষণ ও লাইভ করুন" চাপুন') : t('All 9 modules operational', 'সব ৯টি মডিউল সচল রয়েছে')}
             </span>
           </div>
         </div>

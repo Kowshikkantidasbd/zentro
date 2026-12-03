@@ -9,17 +9,18 @@
 [![Vite](https://img.shields.io/badge/Vite-6.2-646CFF?style=for-the-badge&logo=vite&logoColor=FFFFFF)](https://vitejs.dev/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.1-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=FFFFFF)](https://tailwindcss.com/)
 [![Motion](https://img.shields.io/badge/Motion-12.23-FF4154?style=for-the-badge&logo=framer&logoColor=FFFFFF)](https://motion.dev/)
+[![n8n](https://img.shields.io/badge/n8n-Automation-EA4B71?style=for-the-badge&logo=n8n&logoColor=FFFFFF)](https://n8n.io/)
 [![Firebase](https://img.shields.io/badge/Firebase_Hosting-13.4-FFCA28?style=for-the-badge&logo=firebase&logoColor=000000)](https://firebase.google.com/)
 
 <h3>⚡ 3D-Styled, AI-Powered Digital Marketplace &amp; Admin Storefront (<code>@zentro/web</code>)</h3>
 
 <p>
-  <a href="#-কীভাবে-কাজ-করে-how-it-works">কীভাবে কাজ করে</a> •
-  <a href="#-মূল-সুবিধাসমূহ-features">সুবিধাসমূহ</a> •
-  <a href="#-ব্যবহৃত-টেকনোলজি-tech-stack">টেকনোলজি</a> •
-  <a href="#-পেজ-ও-রাউট-ম্যাপ">রাউট ম্যাপ</a> •
-  <a href="#-লোকালি-চালানো">লোকাল সেটআপ</a> •
-  <a href="#-firebase-hosting-এ-ডিপ্লয়">Firebase ডিপ্লয়</a>
+  <a href="#how-it-works">কীভাবে কাজ করে</a> •
+  <a href="#features">সুবিধাসমূহ</a> •
+  <a href="#tech-stack">টেকনোলজি</a> •
+  <a href="#routes">রাউট ম্যাপ</a> •
+  <a href="#local-setup">লোকাল সেটআপ</a> •
+  <a href="#deploy">Firebase ডিপ্লয়</a>
 </p>
 
 </div>
@@ -31,6 +32,7 @@
 
 ---
 
+<a id="how-it-works"></a>
 ## 🧠 কীভাবে কাজ করে (How It Works)
 
 <div align="center">
@@ -56,6 +58,7 @@ flowchart LR
 
 ---
 
+<a id="features"></a>
 ## ✨ মূল সুবিধাসমূহ (Features)
 
 <table>
@@ -78,6 +81,7 @@ flowchart LR
         <li><b>লাইভ সাপোর্ট চ্যাট:</b> কাস্টমার ও মার্চেন্ট/অ্যাডমিনের রিয়েল-টাইম চ্যাট উইজেট (<code>LiveChatWidget.tsx</code>, <code>ChatModal.tsx</code>)।</li>
         <li><b>কার্ট, উইশলিস্ট ও চেকআউট:</b> স্লাইড-ওভার Cart &amp; Wishlist সাইডবার, কুপন কোড, এবং COD / bKash / Nagad / SSLCommerz পেমেন্ট ফ্লো।</li>
         <li><b>অর্ডার ট্র্যাকিং ও PDF ইনভয়েস:</b> লাইভ পার্সেল স্ট্যাটাস এবং <code>InvoicePage.tsx</code>-এ ১-ক্লিক PDF ইনভয়েস জেনারেশন।</li>
+        <li><b>n8n ওয়ার্কফ্লো অটোমেশন প্যানেল:</b> <code>N8nAutomationPanel.tsx</code>-এর মাধ্যমে অ্যাডমিন থেকেই Webhook URL, সিক্রেট, ইভেন্ট ট্রিগার (<code>order.created</code>, <code>order.status_updated</code>, <code>chat.message</code>, <code>return.created</code>), টেস্ট পিং ও ডেলিভারি লগ পরিচালনা।</li>
         <li><b>১৭+ মডিউলের অ্যাডমিন ড্যাশবোর্ড:</b> Recharts অ্যানালিটিক্স, প্রোডাক্ট/অর্ডার/পেমেন্ট/কুপন/রিটার্নস/রিভিউ/ব্যানার/অ্যাড-বোর্ড, রোল ম্যানেজমেন্ট, অডিট লগ, হেলথ মনিটর ও <code>SiteMasterControl</code>।</li>
       </ul>
     </td>
@@ -86,6 +90,7 @@ flowchart LR
 
 ---
 
+<a id="tech-stack"></a>
 ## 🛠️ ব্যবহৃত টেকনোলজি (Tech Stack)
 
 | ক্যাটাগরি | টেকনোলজি ও ভার্সন | প্রজেক্টে যেখানে ও যেভাবে ব্যবহৃত হয়েছে |
@@ -100,10 +105,12 @@ flowchart LR
 | **Data Visualization** | `recharts` `^3.8.1` | `AdminAnalytics.tsx` ও ড্যাশবোর্ডে রেভিনিউ/অর্ডার চার্ট |
 | **Authentication** | `better-auth` `^1.7.25`, `firebase` `^13.4.0` | ইমেইল/পাসওয়ার্ড সেশন, Google OAuth ও Firebase Google Sign-In |
 | **PDF & Invoice Export** | `jspdf` `^4.2.1`, `html2canvas` `^1.4.1` | `InvoicePage.tsx`-এ ক্লায়েন্ট-সাইড প্রিন্টেবল PDF ইনভয়েস ডাউনলোড |
+| **Workflow Automation** | `n8n` Webhooks (`N8nAutomationPanel.tsx`) | অ্যাডমিন ড্যাশবোর্ড থেকে `n8nApi` দিয়ে Webhook কনফিগ, টেস্ট পিং ও লগ মনিটরিং |
 | **Hosting & CDN** | Firebase Hosting (`firebase.json`) | গ্লোবাল CDN ডেলিভারি, `cleanUrls` ও SPA রিরাইট |
 
 ---
 
+<a id="routes"></a>
 ## 🧭 পেজ ও রাউট ম্যাপ
 
 | রাউট (`Route`) | কম্পোনেন্ট / পেজ | কাজ |
@@ -131,7 +138,7 @@ frontend/
 ├── src/
 │   ├── app/                       # Next-style পেজ এন্ট্রি ও লেআউট র‍্যাপার
 │   ├── components/                # স্টোরফ্রন্ট UI, মডাল, 3D আইকন ও AI চ্যাট
-│   │   ├── admin/                 # ১৭+ অ্যাডমিন ম্যানেজমেন্ট ও অ্যানালিটিক্স মডিউল
+│   │   ├── admin/                 # ১৭+ অ্যাডমিন মডিউল ও N8nAutomationPanel.tsx
 │   │   └── profile/               # মোবাইল প্রোফাইল স্ক্রিন
 │   ├── config/                    # Firebase অ্যাপ কনফিগারেশন
 │   ├── constants/                 # ক্যাটাগরি, লোকেশন, সাইট ও অ্যাডমিন কনফিগ
@@ -150,6 +157,7 @@ frontend/
 
 ---
 
+<a id="local-setup"></a>
 ## 🖥️ লোকালি চালানো
 
 ```powershell
@@ -187,6 +195,7 @@ npm run dev
 
 ---
 
+<a id="deploy"></a>
 ## ☁️ Firebase Hosting-এ ডিপ্লয় (`zentro-hq`)
 
 ### ১. Firebase কনসোল ও CLI লগইন
@@ -207,6 +216,15 @@ npm run deploy:firebase
 ```
 
 ডিপ্লয় সম্পন্ন হলে আপনার সাইট লাইভ হবে: **`https://zentro-hq.web.app`**
+
+---
+
+## 🔄 n8n অটোমেশন ব্যবহারের নিয়ম (Admin Dashboard)
+
+1. আপনার সাইটের `/admin` → **Site Master Control** → **9/9 `n8n Automation`** ট্যাবে যান।
+2. **n8n Webhook URL** (যেমন: `https://your-n8n.app.n8n.cloud/webhook/zentro-events`) এবং ঐচ্ছিক **Shared Secret** বসান।
+3. যে ইভেন্টগুলোতে n8n ওয়ার্কফ্লো চালাতে চান সেগুলো চালু করুন (`order.created`, `order.status_updated`, `chat.message`, `return.created`)।
+4. **Save n8n Config** ক্লিক করে **Send Test Ping** দিয়ে সাথে সাথেই সংযোগ ও ডেলিভারি লগ যাচাই করুন।
 
 ---
 

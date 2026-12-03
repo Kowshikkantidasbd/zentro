@@ -1672,3 +1672,80 @@ export const adBoardApi = {
     });
   }
 };
+
+export interface N8nEventToggles {
+  orderCreated: boolean;
+  orderStatusUpdated: boolean;
+  chatMessage: boolean;
+  returnCreated: boolean;
+}
+
+export interface N8nConfigState {
+  enabled: boolean;
+  webhookUrl: string;
+  hasSecret: boolean;
+  events: N8nEventToggles;
+  updatedAt: string | null;
+  source: string;
+}
+
+export interface N8nDeliveryLog {
+  id: string;
+  event: string;
+  status: 'delivered' | 'failed';
+  statusCode: number | null;
+  latencyMs: number;
+  error?: string | null;
+  timestamp: string;
+}
+
+export const n8nApi = {
+  getConfig: async (): Promise<{ config: N8nConfigState; logs: N8nDeliveryLog[] }> => {
+    const res = await fetchWithTimeout(apiUrl('/api/n8n/config'), {
+      credentials: 'include',
+      headers: authHeaders()
+    }, 8000);
+    const parsed = await safeParseJson(res, 'n8n Config API');
+    if (!res.ok) throw new Error(parsed?.error || 'Failed to load n8n config');
+    return {
+      config: parsed.config,
+      logs: Array.isArray(parsed.logs) ? parsed.logs : []
+    };
+  },
+  updateConfig: async (payload: {
+    enabled?: boolean;
+    webhookUrl?: string;
+    secret?: string;
+    clearSecret?: boolean;
+    events?: Partial<N8nEventToggles>;
+  }): Promise<N8nConfigState> => {
+    const res = await fetchWithTimeout(apiUrl('/api/n8n/config'), {
+      method: 'PUT',
+      credentials: 'include',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(payload)
+    }, 8000);
+    const parsed = await safeParseJson(res, 'Update n8n Config API');
+    if (!res.ok) throw new Error(parsed?.error || 'Failed to update n8n config');
+    return parsed.config;
+  },
+  testWebhook: async (webhookUrl?: string) => {
+    const res = await fetchWithTimeout(apiUrl('/api/n8n/test'), {
+      method: 'POST',
+      credentials: 'include',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(webhookUrl ? { webhookUrl } : {})
+    }, 10000);
+    const parsed = await safeParseJson(res, 'n8n Test API');
+    return parsed;
+  },
+  triggerEvent: async (event: string, data: Record<string, unknown> = {}) => {
+    const res = await fetchWithTimeout(apiUrl('/api/n8n/trigger'), {
+      method: 'POST',
+      credentials: 'include',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ event, data })
+    }, 10000);
+    return safeParseJson(res, 'n8n Trigger API');
+  }
+};
