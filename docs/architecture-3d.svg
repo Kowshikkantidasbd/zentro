@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="100%" height="auto" role="img" aria-label="Zentro Frontend 3D Architecture Flow">
+  <defs>
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#090D16"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <linearGradient id="n1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F97316"/>
+      <stop offset="100%" stop-color="#C2410C"/>
+    </linearGradient>
+    <linearGradient id="n2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#0369A1"/>
+    </linearGradient>
+    <linearGradient id="n3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#5B21B6"/>
+    </linearGradient>
+    <linearGradient id="n4" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-15%" y="-15%" width="130%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#000000" flood-opacity="0.5"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="360" rx="20" fill="url(#archBg)"/>
+  <text x="50" y="52" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="22" font-weight="800" fill="#F8FAFC">Frontend Architecture &amp; Live Data Flow</text>
+  <text x="50" y="76" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13.5" fill="#94A3B8">Firebase Hosting CDN → React 19 SPA → Auth &amp; API Client → Backend REST + AI Engine</text>
+
+  <!-- Layer 1: Browser / Firebase Hosting -->
+  <g filter="url(#cardShadow)">
+    <rect x="48" y="114" width="232" height="194" rx="16" fill="#1E293B" stroke="#FB923C" stroke-opacity="0.55" stroke-width="1.5"/>
+    <rect x="48" y="114" width="232" height="44" rx="16" fill="url(#n1)"/>
+    <text x="70" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">1. Firebase Hosting</text>
+    <text x="70" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#FDBA74">Vite 6 Dist Bundle</text>
+    <text x="70" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• cleanUrls + SPA Rewrite</text>
+    <text x="70" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• 1-Year Asset Caching</text>
+    <text x="70" y="246" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• lazyRetry() Code Split</text>
+    <text x="70" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• SEO &amp; Glassmorphism UI</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <path d="M 288 210 L 330 210" stroke="#38BDF8" stroke-width="3" stroke-dasharray="6 4"/>
+  <polygon points="330,204 342,210 330,216" fill="#38BDF8"/>
+
+  <!-- Layer 2: React Router + State -->
+  <g filter="url(#cardShadow)">
+    <rect x="348" y="114" width="236" height="194" rx="16" fill="#1E293B" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.5"/>
+    <rect x="348" y="114" width="236" height="44" rx="16" fill="url(#n2)"/>
+    <text x="370" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">2. React 19 Core</text>
+    <text x="370" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#7DD3FC">Routes &amp; Contexts</text>
+    <text x="370" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• React Router v7 Pages</text>
+    <text x="370" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• LanguageContext (BN/EN)</text>
+    <text x="370" y="246" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• Motion 12 + 3D Icons</text>
+    <text x="370" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• LocalStorage Cache Sync</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <path d="M 592 210 L 634 210" stroke="#A78BFA" stroke-width="3" stroke-dasharray="6 4"/>
+  <polygon points="634,204 646,210 634,216" fill="#A78BFA"/>
+
+  <!-- Layer 3: Auth & API Service -->
+  <g filter="url(#cardShadow)">
+    <rect x="652" y="114" width="236" height="194" rx="16" fill="#1E293B" stroke="#A78BFA" stroke-opacity="0.55" stroke-width="1.5"/>
+    <rect x="652" y="114" width="236" height="44" rx="16" fill="url(#n3)"/>
+    <text x="674" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">3. Auth &amp; API Layer</text>
+    <text x="674" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#DDD6FE">Dual Auth + REST Client</text>
+    <text x="674" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• Better Auth Client</text>
+    <text x="674" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• Firebase Google Sign-In</text>
+    <text x="674" y="246" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• Bearer Token + Cookies</text>
+    <text x="674" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• services/api.ts Bridge</text>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <path d="M 896 210 L 938 210" stroke="#34D399" stroke-width="3" stroke-dasharray="6 4"/>
+  <polygon points="938,204 950,210 938,216" fill="#34D399"/>
+
+  <!-- Layer 4: Backend + Admin + PDF -->
+  <g filter="url(#cardShadow)">
+    <rect x="956" y="114" width="196" height="194" rx="16" fill="#1E293B" stroke="#34D399" stroke-opacity="0.55" stroke-width="1.5"/>
+    <rect x="956" y="114" width="196" height="44" rx="16" fill="url(#n4)"/>
+    <text x="976" y="142" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF">4. Zentro API</text>
+    <text x="976" y="182" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="700" fill="#6EE7B7">Live Cloud Services</text>
+    <text x="976" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• MongoDB Store Sync</text>
+    <text x="976" y="226" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• Gemini SSE Streaming</text>
+    <text x="976" y="246" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• Admin Analytics Hub</text>
+    <text x="976" y="266" font-family="Segoe UI, Arial, sans-serif" font-size="12" fill="#CBD5E1">• bKash/Nagad/COD Flow</text>
+  </g>
+</svg>

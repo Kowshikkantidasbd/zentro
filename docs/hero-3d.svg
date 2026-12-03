@@ -1,0 +1,147 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="100%" height="auto" role="img" aria-label="Zentro Frontend 3D Banner">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070B19"/>
+      <stop offset="50%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#1E1B4B"/>
+    </linearGradient>
+    <radialGradient id="glowOrange" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F97316" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#F97316" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowCyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#06B6D4" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#06B6D4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cardGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="cubeTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDBA74"/>
+      <stop offset="100%" stop-color="#F97316"/>
+    </linearGradient>
+    <linearGradient id="cubeLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#EA580C"/>
+      <stop offset="100%" stop-color="#9A3412"/>
+    </linearGradient>
+    <linearGradient id="cubeRight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#C2410C"/>
+      <stop offset="100%" stop-color="#7C2D12"/>
+    </linearGradient>
+    <linearGradient id="blueTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="blueLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0891B2"/>
+      <stop offset="100%" stop-color="#155E75"/>
+    </linearGradient>
+    <linearGradient id="blueRight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0E7490"/>
+      <stop offset="100%" stop-color="#164E63"/>
+    </linearGradient>
+    <linearGradient id="violetTop" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#DDD6FE"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="violetLeft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#7C3AED"/>
+      <stop offset="100%" stop-color="#4C1D95"/>
+    </linearGradient>
+    <linearGradient id="violetRight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#6D28D9"/>
+      <stop offset="100%" stop-color="#3B0764"/>
+    </linearGradient>
+    <filter id="shadow3d" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#000000" flood-opacity="0.55"/>
+    </filter>
+    <pattern id="isoGrid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#94A3B8" stroke-opacity="0.08" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <!-- Base & Ambient Glows -->
+  <rect width="1200" height="380" rx="22" fill="url(#bgGrad)"/>
+  <rect width="1200" height="380" rx="22" fill="url(#isoGrid)"/>
+  <circle cx="930" cy="180" r="240" fill="url(#glowOrange)"/>
+  <circle cx="240" cy="110" r="220" fill="url(#glowCyan)"/>
+
+  <!-- 3D Glass Hero Card (Left) -->
+  <g filter="url(#shadow3d)">
+    <rect x="46" y="42" width="680" height="296" rx="20" fill="url(#cardGlass)" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="1.5"/>
+  </g>
+  <rect x="46" y="42" width="680" height="6" rx="3" fill="url(#cubeTop)" opacity="0.9"/>
+
+  <!-- Pill Badge -->
+  <rect x="78" y="72" width="236" height="30" rx="15" fill="#F97316" fill-opacity="0.18" stroke="#FB923C" stroke-opacity="0.5"/>
+  <circle cx="96" cy="87" r="5" fill="#FB923C"/>
+  <text x="110" y="92" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12.5" font-weight="700" fill="#FDBA74" letter-spacing="0.8">@ZENTRO/WEB • SPA FRONTEND</text>
+
+  <!-- Title & Subtitle -->
+  <text x="78" y="156" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="52" font-weight="800" fill="#FFFFFF" letter-spacing="-0.8">Zentro Storefront</text>
+  <text x="78" y="192" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="18.5" font-weight="500" fill="#CBD5E1">3D-Styled AI Digital Marketplace • React 19 + Vite 6 + Tailwind 4</text>
+
+  <!-- Feature Pills inside 3D Card -->
+  <g font-family="Segoe UI, Inter, Arial, sans-serif" font-size="13" font-weight="600">
+    <rect x="78" y="220" width="142" height="34" rx="10" fill="#0F172A" fill-opacity="0.7" stroke="#38BDF8" stroke-opacity="0.45"/>
+    <text x="96" y="242" fill="#7DD3FC">⚡ Code-Split SPA</text>
+
+    <rect x="232" y="220" width="152" height="34" rx="10" fill="#0F172A" fill-opacity="0.7" stroke="#A78BFA" stroke-opacity="0.45"/>
+    <text x="250" y="242" fill="#DDD6FE">🤖 Gemini AI Chat</text>
+
+    <rect x="396" y="220" width="166" height="34" rx="10" fill="#0F172A" fill-opacity="0.7" stroke="#34D399" stroke-opacity="0.45"/>
+    <text x="414" y="242" fill="#6EE7B7">🔥 Firebase Hosting</text>
+
+    <rect x="78" y="266" width="168" height="34" rx="10" fill="#0F172A" fill-opacity="0.7" stroke="#FB923C" stroke-opacity="0.45"/>
+    <text x="96" y="288" fill="#FDBA74">🎨 3D Icons &amp; Glass UI</text>
+
+    <rect x="258" y="266" width="160" height="34" rx="10" fill="#0F172A" fill-opacity="0.7" stroke="#F472B6" stroke-opacity="0.45"/>
+    <text x="276" y="288" fill="#FBCFE8">📊 Recharts Admin</text>
+
+    <rect x="430" y="266" width="154" height="34" rx="10" fill="#0F172A" fill-opacity="0.7" stroke="#FBBF24" stroke-opacity="0.45"/>
+    <text x="448" y="288" fill="#FDE68A">🧾 PDF Invoices</text>
+  </g>
+
+  <!-- 3D Isometric Platform & Floating Cubes (Right) -->
+  <g filter="url(#shadow3d)">
+    <!-- Isometric Base Platform -->
+    <polygon points="955,248 1110,185 955,122 800,185" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+    <polygon points="800,185 955,248 955,270 800,207" fill="#0F172A"/>
+    <polygon points="1110,185 955,248 955,270 1110,207" fill="#020617"/>
+  </g>
+
+  <!-- Cube 1: Orange (Main Storefront Cube) -->
+  <g filter="url(#shadow3d)">
+    <polygon points="955,74 1020,104 955,134 890,104" fill="url(#cubeTop)"/>
+    <polygon points="890,104 955,134 955,204 890,174" fill="url(#cubeLeft)"/>
+    <polygon points="1020,104 955,134 955,204 1020,174" fill="url(#cubeRight)"/>
+    <text x="938" y="166" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="800" fill="#FFF7ED">UI</text>
+  </g>
+
+  <!-- Cube 2: Cyan (Auth / Firebase Cube) -->
+  <g filter="url(#shadow3d)">
+    <polygon points="845,142 895,165 845,188 795,165" fill="url(#blueTop)"/>
+    <polygon points="795,165 845,188 845,238 795,215" fill="url(#blueLeft)"/>
+    <polygon points="895,165 845,188 845,238 895,215" fill="url(#blueRight)"/>
+    <text x="807" y="206" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#ECFEFF">AUTH</text>
+  </g>
+
+  <!-- Cube 3: Violet (AI / Motion Cube) -->
+  <g filter="url(#shadow3d)">
+    <polygon points="1065,134 1115,157 1065,180 1015,157" fill="url(#violetTop)"/>
+    <polygon points="1015,157 1065,180 1065,230 1015,207" fill="url(#violetLeft)"/>
+    <polygon points="1115,157 1065,180 1065,230 1115,207" fill="url(#violetRight)"/>
+    <text x="1032" y="198" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="800" fill="#F5F3FF">AI</text>
+  </g>
+
+  <!-- Floating Isometric Accent Chips -->
+  <rect x="786" y="72" width="108" height="28" rx="14" fill="#0F172A" stroke="#38BDF8" stroke-width="1.2"/>
+  <text x="803" y="90" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#7DD3FC">React 19</text>
+
+  <rect x="1038" y="72" width="112" height="28" rx="14" fill="#0F172A" stroke="#A78BFA" stroke-width="1.2"/>
+  <text x="1055" y="90" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#DDD6FE">Motion 12</text>
+
+  <rect x="896" y="294" width="124" height="30" rx="15" fill="#0F172A" stroke="#FB923C" stroke-width="1.2"/>
+  <text x="915" y="313" font-family="Segoe UI, Arial, sans-serif" font-size="12" font-weight="700" fill="#FDBA74">Tailwind v4</text>
+</svg>

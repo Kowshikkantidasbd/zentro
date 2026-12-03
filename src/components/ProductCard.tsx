@@ -99,11 +99,11 @@ const ProductCardComponent: React.FC<ProductCardProps> = ({
   return (
     <article
       onClick={() => onClick(product)}
-      className="bg-white rounded-[3px] border border-[#ededed] hover:border-orange-200/90 hover:shadow-lg hover:-translate-y-1 active:scale-[0.98] transition-all duration-200 flex flex-col h-full font-sans group cursor-pointer relative overflow-hidden select-none"
+      className="card-3d tilt-hover bg-white rounded-[3px] border border-[#ededed] hover:border-orange-200/90 group cursor-pointer relative overflow-hidden select-none active:scale-[0.97] transition-all duration-200 flex flex-col h-full font-sans"
       id={`product-${product.id}`}
     >
       {/* 1. Square Product Image (Daraz Marketplace 1:1 ratio) */}
-      <div className="relative aspect-square w-full overflow-hidden bg-[#f5f5f5]">
+      <div className="relative aspect-square w-full overflow-hidden bg-[#f5f5f5] shine-3d">
         {/* Soft grey skeleton loader */}
         {!imageLoaded && (
           <div className="absolute inset-0 bg-[#ebebeb] animate-pulse" />

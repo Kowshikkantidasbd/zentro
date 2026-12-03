@@ -185,5 +185,87 @@ body {
       margin: 0 !important;
     }
   }
+
+  /* ==========================================================================
+     ৩ডি কার্ড ও গ্লাসমরফিজম యూটিলিটি (3D / Glassmorphism Utilities)
+     টিলট হোভার, পারসপেক্টিভ ও préserver-3d transformación সহ
+     ========================================================================== */
+
+  .card-3d {
+    perspective: 1000px;
+    transform-style: preserve-3d;
+  }
+
+  .card-3d-inner {
+    transform-style: preserve-3d;
+    backface-visibility: hidden;
+  }
+
+  .tilt-hover {
+    transition: transform 0.35s cubic-bezier(0.23, 1, 0.32, 1),
+      box-shadow 0.35s ease;
+  }
+
+  .tilt-hover:hover {
+    transform: perspective(1000px) rotateX(-4deg) rotateY(6deg) scale(1.02);
+    box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.18);
+  }
+
+  .tilt-hover:active {
+    transform: perspective(1000px) rotateX(-2deg) rotateY(3deg) scale(0.99);
+    box-shadow: 0 12px 24px -8px rgba(0, 0, 0, 0.12);
+  }
+
+  .glass-3d {
+    @apply bg-white/10 backdrop-blur-md border border-white/25 shadow-xl;
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.12),
+      rgba(255, 255, 255, 0.04)
+    );
+  }
+
+  .float-3d {
+    animation: float-3d 6s ease-in-out infinite;
+  }
+
+  @keyframes float-3d {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    33% { transform: translateY(-10px) rotate(1deg); }
+    66% { transform: translateY(-5px) rotate(-1deg); }
+  }
+
+  .shine-3d {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .shine-3d::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: linear-gradient(
+      45deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.18) 40%,
+      rgba(255, 255, 255, 0.18) 50%,
+      transparent 60%
+    );
+    transform: rotate(30deg);
+    animation: shine-3d 4s infinite;
+    opacity: 0;
+  }
+
+  .tilt-hover:hover .shine-3d::after {
+    opacity: 1;
+  }
+
+  @keyframes shine-3d {
+    0% { transform: translateX(-100%) rotate(30deg); }
+    100% { transform: translateX(300%) rotate(30deg); }
+  }
 }
 
