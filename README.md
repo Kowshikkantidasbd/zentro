@@ -15,74 +15,75 @@
 <h3>⚡ 3D-Styled, AI-Powered Digital Marketplace &amp; Admin Storefront (<code>@zentro/web</code>)</h3>
 
 <p>
-  <a href="#how-it-works">কীভাবে কাজ করে</a> •
-  <a href="#features">সুবিধাসমূহ</a> •
-  <a href="#tech-stack">টেকনোলজি</a> •
-  <a href="#routes">রাউট ম্যাপ</a> •
-  <a href="#local-setup">লোকাল সেটআপ</a> •
-  <a href="#deploy">Firebase ডিপ্লয়</a>
+  <a href="#how-it-works">How It Works</a> •
+  <a href="#features">Features</a> •
+  <a href="#tech-stack">Tech Stack</a> •
+  <a href="#routes">Routes</a> •
+  <a href="#local-setup">Local Setup</a> •
+  <a href="#deploy">Firebase Deploy</a> •
+  <a href="#n8n-automation">n8n Automation</a>
 </p>
 
 </div>
 
 ---
 
-> **Zentro Frontend (`@zentro/web`)** একটি স্বয়ংসম্পূর্ণ (Standalone), প্রোডাকশন-রেডি **React 19 + Vite 6 + Tailwind CSS v4** ই-কমার্স SPA (Single Page Application)।  
-> এখানে ৩ডি আইসোমেট্রিক ক্যাটাগরি আইকন, গ্লাসমর্ফিজম ও পার্টিকেল ব্যাকগ্রাউন্ড, **Gemini AI প্রোডাক্ট অ্যাসিস্ট্যান্ট**, **Better Auth + Firebase Google Sign-In**, রিয়েল-টাইম অ্যাডমিন অ্যানালিটিক্স এবং **PDF ইনভয়েস এক্সপোর্ট** সব একসাথে তৈরি করা আছে।
+> **Zentro Frontend (`@zentro/web`)** is a standalone, production-ready **React 19 + Vite 6 + Tailwind CSS v4** e-commerce SPA (Single Page Application).  
+> It combines 3D isometric category icons, glassmorphism and animated particle backgrounds, a **Gemini AI Product Assistant**, **Better Auth + Firebase Google Sign-In**, real-time admin analytics, **n8n workflow automation**, and client-side **PDF invoice export**.
 
 ---
 
 <a id="how-it-works"></a>
-## 🧠 কীভাবে কাজ করে (How It Works)
+## 🧠 How It Works
 
 <div align="center">
   <img src="./docs/architecture-3d.svg" alt="Zentro Frontend 3D Architecture Flow" width="100%" />
 </div>
 
-### ধাপে ধাপে কাজের প্রক্রিয়া
+### End-to-End Flow
 
 ```mermaid
 flowchart LR
-    U["👤 ভিজিটর / কাস্টমার"] --> FH["🔥 Firebase Hosting CDN<br/>(dist/ + SPA Rewrite)"]
+    U["👤 Customer / Admin"] --> FH["🔥 Firebase Hosting CDN<br/>(dist/ + SPA Rewrite)"]
     FH --> RR["🧭 React 19 + Router v7<br/>(lazyRetry Code-Splitting)"]
     RR --> UI["🎨 3D Icons + Motion UI<br/>(LanguageContext + Theme)"]
     RR --> AUTH["🔐 Dual Auth Layer<br/>(Better Auth + Firebase Auth)"]
     RR --> API["🔌 services/api.ts<br/>(REST + SSE Stream Client)"]
-    API --> BE["⚡ Zentro Backend API<br/>(MongoDB + Gemini 2.5 Flash)"]
+    API --> BE["⚡ Zentro Backend API<br/>(MongoDB + Gemini AI + n8n)"]
 ```
 
-1. **ফাস্ট লোডিং ও ক্যাশিং:** Firebase Hosting (`firebase.json`) স্ট্যাটিক অ্যাসেট (`/assets/**`) ১ বছরের `immutable` ক্যাশে সার্ভ করে এবং যেকোনো রাউট `/index.html`-এ রি-রাইট করে। প্রতিটি পেজ `utils/lazyRetry.ts` দিয়ে কোড-স্প্লিট করা, তাই নেটওয়ার্ক ঝামেলায় চাঙ্ক ফেইল হলেও অটো-রিট্রাই হয়।
-2. **ডাটা সিঙ্ক ও অফলাইন রেজিলিয়েন্স:** সাইট ওপেন হলে `bootstrapApi` ব্যাকএন্ড থেকে প্রোডাক্ট, ক্যাটাগরি, ব্যানার ও সাইট কনফিগ আনে; একই সাথে `localStorage` ক্যাশ (`elora-cached-products`) ব্যবহার করে তাৎক্ষণিক রেন্ডার নিশ্চিত করে।
-3. **ডুয়াল অথেনটিকেশন:** ইউজার ইমেইল/পাসওয়ার্ডের জন্য **Better Auth** (`src/lib/auth-client.ts`) অথবা এক-ক্লিক **Firebase Google Sign-In** (`src/lib/firebase.ts`) ব্যবহার করতে পারেন—দুই ক্ষেত্রেই ব্যাকএন্ডের সাথে Bearer টোকেন/সেশন কুকিতে সিঙ্ক থাকে।
-4. **সার্ভার-ভেরিফাইড চেকআউট ও PDF:** কার্টে পণ্য যোগ করে চেকআউটে গেলে কুপন ও ডেলিভারি চার্জ ব্যাকএন্ডে যাচাই হয়, অর্ডার কনফার্ম হলে `/invoice/:orderId` থেকে `jsPDF` + `html2canvas` দিয়ে প্রিন্টেবল PDF ইনভয়েস ডাউনলোড করা যায়।
+1. **Fast Delivery & Caching:** Firebase Hosting (`firebase.json`) serves `/assets/**` with 1-year `immutable` caching and rewrites SPA routes to `/index.html`. Route modules use `utils/lazyRetry.ts` for code-splitting with automatic chunk retry recovery.
+2. **Instant Hydration & Sync:** On startup, `bootstrapApi` loads products, categories, banners, and site configuration from the backend while `localStorage` (`elora-cached-products`) provides immediate cached rendering.
+3. **Dual Authentication:** Users can sign in via **Better Auth** (`src/lib/auth-client.ts`) with email/password or **Firebase Google Sign-In** (`src/lib/firebase.ts`), synchronized via session cookies and Bearer tokens.
+4. **Server-Verified Checkout & PDF Invoices:** Cart totals, delivery charges, and coupon discounts are validated server-side before order creation, and `/invoice/:orderId` exports printable PDF invoices using `jsPDF` and `html2canvas`.
 
 ---
 
 <a id="features"></a>
-## ✨ মূল সুবিধাসমূহ (Features)
+## ✨ Features
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>🛍️ স্টোরফ্রন্ট ও শপিং অভিজ্ঞতা</h3>
+      <h3>🛍️ Storefront &amp; Shopping Experience</h3>
       <ul>
-        <li><b>3D আইসোমেট্রিক আইকন গ্রিড:</b> কাস্টম বেভেলড 3D SVG আইকন (<code>Category3DIcons.tsx</code>) ও স্মার্ট ক্যাটাগরি নেভিগেশন।</li>
-        <li><b>ডাইনামিক 3D গ্লাস ও থিম ইঞ্জিন:</b> <code>BackgroundLayer.tsx</code>-এ গ্র্যাডিয়েন্ট, অ্যানিমেটেড পার্টিকেল, ব্লার ও ডার্ক/লাইট মোড সাপোর্ট।</li>
-        <li><b>হিরো স্লাইডার ও ফ্ল্যাশ সেল:</b> লাইভ কাউন্টডাউন টাইমার (<code>FlashSaleCountdown.tsx</code>) ও মোবাইল-অপ্টিমাইজড হিরো ব্যানার।</li>
-        <li><b>স্মার্ট সার্চ ও ফিল্টারিং:</b> ক্যাটাগরি, প্রাইস রেঞ্জ, সর্টিং ও সাইডবার ফিল্টার (<code>SearchFiltersSidebar.tsx</code>)।</li>
-        <li><b>প্রোডাক্ট ইন্টারেকশন:</b> Quick View, Product Comparison, Size Guide, Recently Viewed, Verified Reviews এবং Q&amp;A সিস্টেম।</li>
-        <li><b>বাংলা ও ইংরেজি সাপোর্ট:</b> তাৎক্ষণিক ভাষা পরিবর্তনের জন্য <code>LanguageSwitcher.tsx</code> ও <code>LanguageContext.tsx</code>।</li>
+        <li><b>3D Isometric Icon Grid:</b> Custom beveled 3D SVG category icons (<code>Category3DIcons.tsx</code>) with smart category routing.</li>
+        <li><b>Dynamic 3D Glass &amp; Theme Engine:</b> Gradient, image, blur, particle, and dark/light modes powered by <code>BackgroundLayer.tsx</code>.</li>
+        <li><b>Hero Slider &amp; Flash Sales:</b> Live server-synced countdown timer (<code>FlashSaleCountdown.tsx</code>) and mobile hero banner.</li>
+        <li><b>Smart Search &amp; Filtering:</b> Price range, category, sorting, and sidebar filters (<code>SearchFiltersSidebar.tsx</code>).</li>
+        <li><b>Product Engagement:</b> Quick View, Product Comparison, Size Guide, Recently Viewed, Verified Reviews, and Product Q&amp;A.</li>
+        <li><b>Bilingual UI Switcher:</b> Instant English/Bengali UI switching via <code>LanguageSwitcher.tsx</code> and <code>LanguageContext.tsx</code>.</li>
       </ul>
     </td>
     <td width="50%" valign="top">
-      <h3>🤖 AI, চেকআউট ও অ্যাডমিন কন্ট্রোল</h3>
+      <h3>🤖 AI, Automation &amp; Admin Control</h3>
       <ul>
-        <li><b>Gemini AI প্রোডাক্ট অ্যাসিস্ট্যান্ট:</b> <code>AiProductAssistant.tsx</code>-এর মাধ্যমে পণ্যের স্পেসিফিকেশন, তুলনা ও সাজেশন চ্যাট (স্ট্রিমিং সাপোর্টসহ)।</li>
-        <li><b>লাইভ সাপোর্ট চ্যাট:</b> কাস্টমার ও মার্চেন্ট/অ্যাডমিনের রিয়েল-টাইম চ্যাট উইজেট (<code>LiveChatWidget.tsx</code>, <code>ChatModal.tsx</code>)।</li>
-        <li><b>কার্ট, উইশলিস্ট ও চেকআউট:</b> স্লাইড-ওভার Cart &amp; Wishlist সাইডবার, কুপন কোড, এবং COD / bKash / Nagad / SSLCommerz পেমেন্ট ফ্লো।</li>
-        <li><b>অর্ডার ট্র্যাকিং ও PDF ইনভয়েস:</b> লাইভ পার্সেল স্ট্যাটাস এবং <code>InvoicePage.tsx</code>-এ ১-ক্লিক PDF ইনভয়েস জেনারেশন।</li>
-        <li><b>n8n ওয়ার্কফ্লো অটোমেশন প্যানেল:</b> <code>N8nAutomationPanel.tsx</code>-এর মাধ্যমে অ্যাডমিন থেকেই Webhook URL, সিক্রেট, ইভেন্ট ট্রিগার (<code>order.created</code>, <code>order.status_updated</code>, <code>chat.message</code>, <code>return.created</code>), টেস্ট পিং ও ডেলিভারি লগ পরিচালনা।</li>
-        <li><b>১৭+ মডিউলের অ্যাডমিন ড্যাশবোর্ড:</b> Recharts অ্যানালিটিক্স, প্রোডাক্ট/অর্ডার/পেমেন্ট/কুপন/রিটার্নস/রিভিউ/ব্যানার/অ্যাড-বোর্ড, রোল ম্যানেজমেন্ট, অডিট লগ, হেলথ মনিটর ও <code>SiteMasterControl</code>।</li>
+        <li><b>Gemini AI Product Assistant:</b> Streaming product Q&amp;A and recommendations via <code>AiProductAssistant.tsx</code>.</li>
+        <li><b>Live Support Chat:</b> Customer-to-support real-time chat widget (<code>LiveChatWidget.tsx</code>, <code>ChatModal.tsx</code>).</li>
+        <li><b>Cart, Wishlist &amp; Checkout:</b> Slide-over Cart &amp; Wishlist sidebars, promo codes, and COD / bKash / Nagad / card payment flow.</li>
+        <li><b>Order Tracking &amp; PDF Invoices:</b> Real-time order status tracking and 1-click PDF invoice downloads in <code>InvoicePage.tsx</code>.</li>
+        <li><b>n8n Workflow Automation Panel:</b> Built-in <code>N8nAutomationPanel.tsx</code> inside <code>SiteMasterControl</code> to manage webhook URLs, secrets, event triggers, test pings, and delivery logs.</li>
+        <li><b>17+ Admin Modules:</b> Recharts analytics, products, orders, payments, coupons, returns, reviews, banners, ad boards, roles, audit logs, and system health.</li>
       </ul>
     </td>
   </tr>
@@ -91,66 +92,66 @@ flowchart LR
 ---
 
 <a id="tech-stack"></a>
-## 🛠️ ব্যবহৃত টেকনোলজি (Tech Stack)
+## 🛠️ Tech Stack
 
-| ক্যাটাগরি | টেকনোলজি ও ভার্সন | প্রজেক্টে যেখানে ও যেভাবে ব্যবহৃত হয়েছে |
+| Category | Technology & Version | Where & How It Is Used |
 | :--- | :--- | :--- |
-| **Core UI Framework** | `react` `^19.0.1`, `react-dom` `^19.0.1` | সম্পূর্ণ SPA কম্পোনেন্ট, হুকস ও মডাল আর্কিটেকচার |
-| **Language** | `typescript` `~5.8.2` | স্ট্রিক্ট টাইপ-সেফ মডেল (`src/types.ts`) ও API কন্ট্রাক্ট |
-| **Build Tool & Dev Server** | `vite` `^6.2.3`, `@vitejs/plugin-react` `^5.0.4` | আল্ট্রা-ফাস্ট HMR ডেভ সার্ভার ও অপ্টিমাইজড প্রোডাকশন বান্ডলার |
-| **Styling Engine** | `tailwindcss` `^4.1.14`, `@tailwindcss/vite` `^4.1.14` | ইউটিলিটি-ফার্স্ট রেসপন্সিভ ডিজাইন, গ্লাসমর্ফিজম ও ডার্ক/লাইট থিমিং |
-| **Routing** | `react-router-dom` `^7.15.0` | ক্লায়েন্ট-সাইড পেজ রাউটিং ও ক্যাটাগরি স্লাগ রিডিরেক্ট |
-| **Animations & 3D Feel** | `motion` `^12.23.24` | স্মুথ পেজ ট্রানজিশন, পার্টিকেল ব্যাকগ্রাউন্ড ও মাইক্রো-ইন্টারেকশন |
-| **Icons & Visuals** | `lucide-react` `^0.546.0` + Custom 3D SVGs | ক্রিস্প UI আইকন ও `Category3DIcons.tsx`-এ বেভেলড 3D আইসোমেট্রিক আইকন |
-| **Data Visualization** | `recharts` `^3.8.1` | `AdminAnalytics.tsx` ও ড্যাশবোর্ডে রেভিনিউ/অর্ডার চার্ট |
-| **Authentication** | `better-auth` `^1.7.25`, `firebase` `^13.4.0` | ইমেইল/পাসওয়ার্ড সেশন, Google OAuth ও Firebase Google Sign-In |
-| **PDF & Invoice Export** | `jspdf` `^4.2.1`, `html2canvas` `^1.4.1` | `InvoicePage.tsx`-এ ক্লায়েন্ট-সাইড প্রিন্টেবল PDF ইনভয়েস ডাউনলোড |
-| **Workflow Automation** | `n8n` Webhooks (`N8nAutomationPanel.tsx`) | অ্যাডমিন ড্যাশবোর্ড থেকে `n8nApi` দিয়ে Webhook কনফিগ, টেস্ট পিং ও লগ মনিটরিং |
-| **Hosting & CDN** | Firebase Hosting (`firebase.json`) | গ্লোবাল CDN ডেলিভারি, `cleanUrls` ও SPA রিরাইট |
+| **Core UI Framework** | `react` `^19.0.1`, `react-dom` `^19.0.1` | Full SPA components, hooks, contexts, and modals |
+| **Language** | `typescript` `~5.8.2` | Type-safe domain models (`src/types.ts`) and API contracts |
+| **Build Tool & Dev Server** | `vite` `^6.2.3`, `@vitejs/plugin-react` `^5.0.4` | Fast HMR development server and production bundler |
+| **Styling Engine** | `tailwindcss` `^4.1.14`, `@tailwindcss/vite` `^4.1.14` | Utility-first responsive layout, glassmorphism, and theming |
+| **Routing** | `react-router-dom` `^7.15.0` | Client-side routing and SEO category slug redirects |
+| **Animations & 3D Feel** | `motion` `^12.23.24` | Page transitions, animated particles, and micro-interactions |
+| **Icons & Visuals** | `lucide-react` `^0.546.0` + Custom 3D SVGs | Crisp UI icons and beveled 3D isometric icons in `Category3DIcons.tsx` |
+| **Data Visualization** | `recharts` `^3.8.1` | Revenue, order, and traffic charts in `AdminAnalytics.tsx` |
+| **Authentication** | `better-auth` `^1.7.25`, `firebase` `^13.4.0` | Email/password sessions, Google OAuth, and Firebase Google Sign-In |
+| **PDF & Invoice Export** | `jspdf` `^4.2.1`, `html2canvas` `^1.4.1` | Client-side printable PDF invoice export in `InvoicePage.tsx` |
+| **Workflow Automation** | `n8n` Webhooks (`N8nAutomationPanel.tsx`) | Admin UI connected to `/api/n8n/*` via `n8nApi` |
+| **Hosting & CDN** | Firebase Hosting (`firebase.json`) | Global CDN hosting, `cleanUrls`, and SPA rewrites |
 
 ---
 
 <a id="routes"></a>
-## 🧭 পেজ ও রাউট ম্যাপ
+## 🧭 Pages & Route Map
 
-| রাউট (`Route`) | কম্পোনেন্ট / পেজ | কাজ |
+| Route | Component / Page | Purpose |
 | :--- | :--- | :--- |
-| `/` | `HomePage` | হিরো ব্যানার, ৩ডি ক্যাটাগরি গ্রিড, ফ্ল্যাশ সেল, ফিচার্ড পণ্য |
-| `/product/:productId` | `ProductModal` / Product Route | পণ্যের বিস্তারিত, গ্যালারি, রিভিউ, Q&amp;A ও AI চ্যাট |
-| `/search` | `SearchPage` | অ্যাডভান্সড সার্চ, প্রাইস ও ক্যাটাগরি ফিল্টার |
-| `/category/:categorySlug` | `CategoryRedirect` | SEO-ফ্রেন্ডলি ক্যাটাগরি স্লাগ থেকে ফিল্টার্ড সার্চে রিডিরেক্ট |
-| `/checkout` ও `/cart` | `CheckoutPage` | শিপিং ঠিকানা, কুপন অ্যাপ্লাই ও পেমেন্ট সিলেকশন |
-| `/login` ও `/register` | `AuthPage` | ইমেইল/পাসওয়ার্ড ও Firebase Google লগইন/সাইনআপ |
-| `/profile` | `ProfilePage` | প্রোফাইল, সেভড ঠিকানা, অর্ডার হিস্ট্রি ও ট্র্যাকিং |
-| `/invoice/:orderId` | `InvoicePage` | অফিশিয়াল ডিজিটাল ইনভয়েস ও PDF এক্সপোর্ট |
-| `/admin` ও `/dashboard/admin` | `AdminDashboard` | ফুল-স্ট্যাক অ্যাডমিন ও মার্চেন্ট কন্ট্রোল প্যানেল |
+| `/` | `HomePage` | Hero slider, 3D category grid, flash sales, featured products |
+| `/product/:productId` | `ProductModal` / Product Route | Product details, gallery, reviews, Q&amp;A, and AI assistant |
+| `/search` | `SearchPage` | Advanced search, price range, and category filters |
+| `/category/:categorySlug` | `CategoryRedirect` | SEO-friendly category slug redirect to filtered search |
+| `/checkout` &amp; `/cart` | `CheckoutPage` | Shipping address, coupon validation, and payment selection |
+| `/login` &amp; `/register` | `AuthPage` | Email/password and Firebase Google sign-in / sign-up |
+| `/profile` | `ProfilePage` | User profile, saved addresses, order history, and tracking |
+| `/invoice/:orderId` | `InvoicePage` | Official digital invoice view and PDF download |
+| `/admin` &amp; `/dashboard/admin` | `AdminDashboard` | Full-stack admin, merchant, and n8n automation portal |
 
 ---
 
-## 📂 ফোল্ডার স্ট্রাকচার
+## 📂 Folder Structure
 
 ```text
 frontend/
-├── docs/                          # README 3D ব্যানার ও আর্কিটেকচার SVG ডায়াগ্রাম
+├── docs/                          # 3D SVG hero banner and architecture diagram
 │   ├── hero-3d.svg
 │   └── architecture-3d.svg
-├── public/                        # স্ট্যাটিক অ্যাসেট
+├── public/                        # Static public assets
 ├── src/
-│   ├── app/                       # Next-style পেজ এন্ট্রি ও লেআউট র‍্যাপার
-│   ├── components/                # স্টোরফ্রন্ট UI, মডাল, 3D আইকন ও AI চ্যাট
-│   │   ├── admin/                 # ১৭+ অ্যাডমিন মডিউল ও N8nAutomationPanel.tsx
-│   │   └── profile/               # মোবাইল প্রোফাইল স্ক্রিন
-│   ├── config/                    # Firebase অ্যাপ কনফিগারেশন
-│   ├── constants/                 # ক্যাটাগরি, লোকেশন, সাইট ও অ্যাডমিন কনফিগ
-│   ├── contexts/                  # LanguageContext (BN/EN) ও FirebaseContext
+│   ├── app/                       # Page wrappers and root layout
+│   ├── components/                # Storefront UI, modals, 3D icons, AI chat
+│   │   ├── admin/                 # 17+ admin modules including N8nAutomationPanel.tsx
+│   │   └── profile/               # Mobile profile view
+│   ├── config/                    # Firebase client configuration
+│   ├── constants/                 # Categories, locations, site & admin config
+│   ├── contexts/                  # LanguageContext & FirebaseContext
 │   ├── hooks/                     # useSEO, useSiteConfig
-│   ├── lib/                       # Better Auth Client ও Firebase SDK ইনিশিয়ালাইজার
-│   ├── pages/                     # মূল পেজ কম্পোনেন্টসমূহ
-│   ├── services/                  # কেন্দ্রীয় API ও SSE স্ট্রিম সার্ভিস (api.ts)
-│   └── utils/                     # ফরম্যাটিং ও lazyRetry হেল্পার
-├── firebase.json                  # Firebase Hosting ও ক্যাশিং কনফিগ
-├── .firebaserc                    # Firebase প্রোজেক্ট আইডি (zentro-hq)
-├── .env.example                   # এনভায়রনমেন্ট টেমপ্লেট
+│   ├── lib/                       # Better Auth client & Firebase SDK initialization
+│   ├── pages/                     # Core route pages
+│   ├── services/                  # REST & SSE API client (api.ts, including n8nApi)
+│   └── utils/                     # Formatting helpers & lazyRetry
+├── firebase.json                  # Firebase Hosting config
+├── .firebaserc                    # Firebase project alias (zentro-hq)
+├── .env.example                   # Environment template
 ├── package.json
 └── vite.config.ts
 ```
@@ -158,79 +159,75 @@ frontend/
 ---
 
 <a id="local-setup"></a>
-## 🖥️ লোকালি চালানো
+## 🖥️ Local Setup
 
 ```powershell
-# ১. frontend ফোল্ডারে যান
+# 1. Enter frontend directory
 cd frontend
 
-# ২. ডিপেন্ডেন্সি ইনস্টল করুন
+# 2. Install dependencies
 npm install
 
-# ৩. এনভায়রনমেন্ট ফাইল তৈরি করুন
+# 3. Create local environment file
 Copy-Item .env.example .env
 
-# ৪. .env ফাইল এডিট করে আপনার ব্যাকএন্ড URL ও Firebase ওয়েব কনফিগ বসান
-# ৫. ডেভেলপমেন্ট সার্ভার চালু করুন (http://localhost:5173)
+# 4. Edit .env with your backend URL and Firebase Web config
+# 5. Start dev server (http://localhost:5173)
 npm run dev
 ```
 
-### অত্যাবশ্যকীয় এনভায়রনমেন্ট ভেরিয়েবল (`frontend/.env`)
+### Environment Variables (`frontend/.env`)
 
 > [!WARNING]
-> ফ্রন্টএন্ডের `.env`-এ **শুধুমাত্র `VITE_*` পাবলিক কনফিগ** রাখুন—কখনোই প্রাইভেট API সিক্রেট বা ডাটাবেস পাসওয়ার্ড রাখবেন না।
+> Only put public `VITE_*` variables in `frontend/.env`—never store private API secrets or database credentials in the frontend.
 
-| ভেরিয়েবল | কাজ | উদাহরণ মান |
+| Variable | Description | Example Value |
 | :--- | :--- | :--- |
-| `VITE_API_BASE_URL` | লাইভ ব্যাকএন্ড API URL | `https://zentro-api.vercel.app` |
-| `VITE_DEV_API_TARGET` | লোকাল ডেভ প্রক্সি টার্গেট | `http://localhost:5000` |
+| `VITE_API_BASE_URL` | Live backend API base URL | `https://zentro-api.vercel.app` |
+| `VITE_DEV_API_TARGET` | Local dev proxy target | `http://localhost:5000` |
 | `VITE_FIREBASE_API_KEY` | Firebase Web API Key | `AIzaSy...` |
 | `VITE_FIREBASE_AUTH_DOMAIN` | Firebase Auth Domain | `zentro-hq.firebaseapp.com` |
 | `VITE_FIREBASE_PROJECT_ID` | Firebase Project ID | `zentro-hq` |
 | `VITE_FIREBASE_STORAGE_BUCKET` | Firebase Storage Bucket | `zentro-hq.appspot.com` |
 | `VITE_FIREBASE_MESSAGING_SENDER_ID` | Messaging Sender ID | `131624094103` |
 | `VITE_FIREBASE_APP_ID` | Firebase Web App ID | `1:131624094103:web:...` |
-| `VITE_FIREBASE_MEASUREMENT_ID` | Analytics ID (ঐচ্ছিক) | `G-...` |
-| `VITE_ADMIN_EMAILS` | UI অ্যাডমিন প্যানেল অ্যাক্সেস ইমেইল | `adittod296@gmail.com` |
+| `VITE_FIREBASE_MEASUREMENT_ID` | Google Analytics ID (optional) | `G-...` |
+| `VITE_ADMIN_EMAILS` | Admin UI access email(s) | `adittod296@gmail.com` |
 
 ---
 
 <a id="deploy"></a>
-## ☁️ Firebase Hosting-এ ডিপ্লয় (`zentro-hq`)
+## ☁️ Firebase Hosting Deployment (`zentro-hq`)
 
-### ১. Firebase কনসোল ও CLI লগইন
-1. [console.firebase.google.com](https://console.firebase.google.com)-এ **`adittod296@gmail.com`** দিয়ে লগইন করে **`zentro-hq`** প্রোজেক্টের **Web App (`</>`)** কনফিগটি `frontend/.env`-এ বসান।
-2. টার্মিনালে Firebase CLI-তে লগইন ও প্রোজেক্ট সিলেক্ট করুন:
+1. Sign in to [Firebase Console](https://console.firebase.google.com) with **`adittod296@gmail.com`** and copy the Web App (`</>`) config from **`zentro-hq`** into `frontend/.env`.
+2. Authenticate Firebase CLI and select the project:
    ```powershell
    firebase login
    firebase use zentro-hq
    ```
+3. Run type-check, build, and deploy:
+   ```powershell
+   npm run lint
+   npm run deploy:firebase
+   ```
 
-### ২. বিল্ড, টাইপ-চেক ও লাইভ ডিপ্লয়
-```powershell
-# টাইপ-চেক
-npm run lint
-
-# প্রোডাকশন বিল্ড + Firebase Hosting-এ ডিপ্লয়
-npm run deploy:firebase
-```
-
-ডিপ্লয় সম্পন্ন হলে আপনার সাইট লাইভ হবে: **`https://zentro-hq.web.app`**
+Live URL: **`https://zentro-hq.web.app`**
 
 ---
 
-## 🔄 n8n অটোমেশন ব্যবহারের নিয়ম (Admin Dashboard)
+<a id="n8n-automation"></a>
+## 🔄 n8n Workflow Automation Guide
 
-1. আপনার সাইটের `/admin` → **Site Master Control** → **9/9 `n8n Automation`** ট্যাবে যান।
-2. **n8n Webhook URL** (যেমন: `https://your-n8n.app.n8n.cloud/webhook/zentro-events`) এবং ঐচ্ছিক **Shared Secret** বসান।
-3. যে ইভেন্টগুলোতে n8n ওয়ার্কফ্লো চালাতে চান সেগুলো চালু করুন (`order.created`, `order.status_updated`, `chat.message`, `return.created`)।
-4. **Save n8n Config** ক্লিক করে **Send Test Ping** দিয়ে সাথে সাথেই সংযোগ ও ডেলিভারি লগ যাচাই করুন।
+1. Open `/admin` → **Site Master Control** → **9/9 `n8n Automation`**.
+2. Paste your **n8n Webhook URL** (for example, `https://your-instance.app.n8n.cloud/webhook/zentro-events`) and an optional **Shared Secret**.
+3. Toggle the events you want to stream to n8n (`order.created`, `order.status_updated`, `chat.message`, `return.created`).
+4. Click **Save n8n Config**, then click **Send Test Ping** to verify connectivity and inspect live delivery logs.
 
 ---
 
 <div align="center">
 
-**Zentro Frontend (`@zentro/web`)** — Built with React 19, Vite 6, Tailwind v4 &amp; Firebase Hosting  
+**Zentro Frontend (`@zentro/web`)** — Built with React 19, Vite 6, Tailwind v4, n8n &amp; Firebase Hosting  
 **Firebase Project:** `zentro-hq` • **Admin:** `adittod296@gmail.com`
 
 </div>
