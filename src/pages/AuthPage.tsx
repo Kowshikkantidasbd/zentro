@@ -56,7 +56,7 @@ export const AuthPage: React.FC<{ onLogin: (user: UserType) => void; initialMode
   const [error, setError] = useState('');
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
-  const [googleEnabled, setGoogleEnabled] = useState(isFirebaseConfigured);
+  const [googleEnabled, setGoogleEnabled] = useState(true);
 
   useEffect(() => {
     authClient.getProviders().then((p) => {
@@ -266,7 +266,7 @@ export const AuthPage: React.FC<{ onLogin: (user: UserType) => void; initialMode
     }
   };
 
-  // Firebase Google Sign-In (Popup)
+  // Better Auth Google OAuth (with Firebase fallback only if backend Google OAuth is disabled)
   const handleGoogleLogin = async () => {
     setLoading(true);
     setError('');

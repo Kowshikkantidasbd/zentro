@@ -175,7 +175,12 @@ function waitForFirebaseAuthUser(timeoutMs = 450): Promise<FirebaseUser | null> 
 export const authClient = {
   react: betterAuthReact,
 
-  async getProviders(): Promise<{ emailAndPassword: boolean; google: boolean; firebaseGoogle?: boolean }> {
+  async getProviders(): Promise<{
+    emailAndPassword: boolean;
+    google: boolean;
+    betterAuthGoogle?: boolean;
+    firebaseGoogle?: boolean;
+  }> {
     try {
       const res = await fetch(buildAuthUrl('/api/auth/providers'), {
         credentials: 'include'
@@ -183,7 +188,8 @@ export const authClient = {
       if (!res.ok) {
         return {
           emailAndPassword: true,
-          google: isFirebaseConfigured,
+          google: true,
+          betterAuthGoogle: true,
           firebaseGoogle: isFirebaseConfigured
         };
       }
@@ -191,12 +197,14 @@ export const authClient = {
       return {
         emailAndPassword: data?.emailAndPassword !== false,
         google: Boolean(data?.google) || isFirebaseConfigured,
+        betterAuthGoogle: Boolean(data?.betterAuthGoogle),
         firebaseGoogle: Boolean(data?.firebaseGoogle) || isFirebaseConfigured
       };
     } catch {
       return {
         emailAndPassword: true,
-        google: isFirebaseConfigured,
+        google: true,
+        betterAuthGoogle: true,
         firebaseGoogle: isFirebaseConfigured
       };
     }
@@ -389,76 +397,20 @@ export const authClient = {
   },
 
   async signInSocialGoogle(callbackURL: string = '/'): Promise<BetterAuthResponse> {
-    if (isFirebaseConfigured) {
-      const { firebaseUser, idToken } = await signInWithFirebaseGoogle();
-      try {
-        const res = await fetch(buildAuthUrl('/api/auth/firebase-google'), {
-          method: 'POST',
-          credentials: 'include',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ idToken })
-        });
-        const contentType = (res.headers.get('content-type') || '').toLowerCase();
-        const isJsonBackend = contentType.includes('application/json');
+    const fullCallbackUrl =
+      typeof window !== 'undefined' && callbackURL.startsWith('/')
+        ? `${window.location.origin}${callbackURL}`
+        : callbackURL;
 
-        // On pure static Firebase Hosting (no Express backend mounted), /api/* rewrites to index.html
-        if (!isJsonBackend || res.status === 404 || res.status === 405) {
-          const fbFallbackUser = buildUserFromFirebase(firebaseUser);
-          dispatchAuthChanged(fbFallbackUser);
-          return {
-            user: fbFallbackUser,
-            token: idToken,
-            session: { token: idToken, expiresAt: '', provider: 'firebase-google' }
-          };
-        }
-
-        const setTokenHeader = res.headers.get('set-auth-token');
-        const data = await parseJsonSafe<BetterAuthResponse>(res);
-        if (!res.ok || !data?.user) {
-          throw new Error(data?.message || data?.error || 'Could not complete Google Sign-In.');
-        }
-        const token = data.token || setTokenHeader || data.session?.token || null;
-        if (token) setStoredToken(token);
-
-        let fullUser = data.user;
-        try {
-          const profRes = await fetch(buildAuthUrl('/api/auth/profile'), {
-            method: 'GET',
-            credentials: 'include',
-            headers: authHeaders()
-          });
-          if (profRes.ok) {
-            const profData = await parseJsonSafe<any>(profRes);
-            if (profData?.user) fullUser = { ...data.user, ...profData.user };
-          }
-        } catch {}
-
-        dispatchAuthChanged(fullUser);
-        return { ...data, user: fullUser, token: token || undefined };
-      } catch (err: any) {
-        const msg = String(err?.message || '');
-        const isBackendUnavailable =
-          msg.includes('HTML') ||
-          msg.includes('Failed to fetch') ||
-          msg.includes('NetworkError') ||
-          msg.includes('Load failed');
-        if (isBackendUnavailable) {
-          const fbFallbackUser = buildUserFromFirebase(firebaseUser);
-          dispatchAuthChanged(fbFallbackUser);
-          return {
-            user: fbFallbackUser,
-            token: idToken,
-            session: { token: idToken, expiresAt: '', provider: 'firebase-google' }
-          };
-        }
-        throw err;
-      }
-    }
-
-    await betterAuthReact.signIn.social({
+    const socialRes: any = await betterAuthReact.signIn.social({
       provider: 'google',
-      callbackURL
+      callbackURL: fullCallbackUrl
     });
+    if (socialRes?.error) {
+      throw new Error(
+        socialRes.error.message || 'Could not start Better Auth Google Sign-In.'
+      );
+    }
     return { user: null, session: null };
   },
 
